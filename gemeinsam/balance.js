@@ -113,9 +113,9 @@ export const TRICKSCHUSS = {
 
 export const PARCOURS = {
   medaillen: [
-    { name: 'Gold', zeit: 45, geld: 260, farbe: '#ffcf4a' },
-    { name: 'Silber', zeit: 65, geld: 190, farbe: '#d5dde6' },
-    { name: 'Bronze', zeit: 95, geld: 140, farbe: '#d58a4e' },
+    { name: 'Gold', zeit: 35, geld: 260, farbe: '#ffcf4a' },
+    { name: 'Silber', zeit: 50, geld: 190, farbe: '#d5dde6' },
+    { name: 'Bronze', zeit: 80, geld: 140, farbe: '#d58a4e' },
   ],
   geldOhne: 90,
 };

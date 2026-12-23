@@ -23,7 +23,7 @@ export class Effekte {
     // Splitter als eine Instanz-Menge: viele kleine Würfel, ein Zeichenaufruf
     this.n = 0; this.t = Array.from({ length: TEILCHEN }, () => ({ leben: 0, p: V(), v: V(), g: 0, r: 0 }));
     this.masse = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ emissive: 0x333333 }), TEILCHEN); this.masse.frustumCulled = false;
-    this.masse.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(TEILCHEN * 3).fill(1), 3); szene.add(this.masse); this.o = new THREE.Object3D();
+    this.masse.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(TEILCHEN * 3).fill(1), 3); this.masse.instanceMatrix.array.fill(0); szene.add(this.masse); this.o = new THREE.Object3D();
     this.licht = new THREE.PointLight(0xffb060, 0, 18, 1.6); szene.add(this.licht);
     this.loecher = []; this.lochGeo = new THREE.CircleGeometry(0.035, 10); this.lochMat = new THREE.MeshBasicMaterial({ color: 0x16130f, transparent: true, opacity: 0.8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
     this.zahlen = document.getElementById('zahlen');

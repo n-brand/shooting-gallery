@@ -46,7 +46,7 @@ class Rahmen {
     });
     addEventListener('keyup', (e) => { if (T[e.code]) this.taste[T[e.code]] = 0; });
     addEventListener('blur', () => { for (const k of Object.values(T)) this.taste[k] = 0; this.taste.schiessen = this.taste.zielen = 0; if (this.zustand === 'laeuft') this.pause(); });
-    addEventListener('mousedown', (e) => { if (this.zustand !== 'laeuft' || e.target.closest?.('button')) return; if (e.button === 0) { this.taste.schiessen = 1; this.taste.schiessenNeu = true; } if (e.button === 2) this.taste.zielen = 1; });
+    addEventListener('mousedown', (e) => { if (this.zustand !== 'laeuft' || e.target.closest?.('button')) return; if (!document.pointerLockElement) this._fangen(); if (e.button === 0) { this.taste.schiessen = 1; this.taste.schiessenNeu = true; } if (e.button === 2) this.taste.zielen = 1; });
     addEventListener('mouseup', (e) => { if (e.button === 0) this.taste.schiessen = 0; if (e.button === 2) this.taste.zielen = 0; });
     addEventListener('contextmenu', (e) => e.preventDefault());
     addEventListener('wheel', (e) => { if (this.zustand === 'laeuft') this.waffen.wechseln(Math.sign(e.deltaY)); }, { passive: true });
@@ -58,6 +58,7 @@ class Rahmen {
     document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && this.zustand === 'laeuft' && !this.ohneFang) this.pause(); });
   }
   async _fangen() {
+    if (document.pointerLockElement) { this.ohneFang = false; return; }
     // Klappt das Fangen des Mauszeigers nicht (manche eingebetteten Browser), geht es ohne weiter
     try { await id('bild').requestPointerLock({ unadjustedMovement: true }); this.ohneFang = false; }
     catch { try { await id('bild').requestPointerLock(); this.ohneFang = false; } catch { this.ohneFang = true; } }
@@ -79,7 +80,7 @@ class Rahmen {
   }
   // Menü mitten im Spiel (Laden, Werkbank). fn(schliessen) liefert den Inhalt.
   menue(...inhalt) { this.zustand = 'menue'; this._loslassen(); return this.tafel(...inhalt); }
-  neuStart() { this._loslassen(); this.aufbauen(); this.zustand = 'start'; this.weiter(); }
+  neuStart() { this.aufbauen(); this.zustand = 'start'; this.weiter(); }
   // e: { titel, sterne, zeilen, best, besser, bestText }
   beenden(e) {
     if (this.zustand === 'ende') return; this.zustand = 'ende'; this._loslassen(); ton('fertig');
