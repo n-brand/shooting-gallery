@@ -26,7 +26,7 @@ table { border-collapse: collapse; }
 #inventar, .raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; } .waffe { background: var(--flaeche); border-radius: 8px; padding: 14px; display: grid; gap: 1px; align-content: start; } .waffe.an { box-shadow: inset 0 0 0 2px var(--f); } .waffe img { width: 100%; aspect-ratio: 320 / 150; object-fit: contain; } .waffe small { color: var(--leise); font-size: 14px; } .waffe div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; } .waffe button { padding: 7px 12px; } .marke { font-weight: 600; font-size: 14px; }
 .reiter { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; } .reiter button { color: var(--f); background: var(--flaeche); } .reiter button[aria-pressed='true'] { background: var(--f); color: #14181d; }
 footer { color: var(--leise); border-top: 1px solid var(--rand); padding-top: 14px; font-size: 14px; }
-@media (max-width: 800px) { .kiste-raster { grid-template-columns: minmax(0, 1fr); } #buehne { height: 340px; } }
+@media (max-width: 800px) { .start header { position: static; } .start header h1 { flex: 1; } .start nav { order: 3; flex: 1 0 100%; gap: 6px 16px; } .kiste-raster { grid-template-columns: minmax(0, 1fr); } #buehne { height: 340px; } }
 
 /* Testspiele */
 .spiel { overflow: hidden; height: 100vh; user-select: none; } #bild { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
