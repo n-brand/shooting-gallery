@@ -34,3 +34,6 @@ export function einstellungen() {
   const stumm = el('button', { type: 'button', onclick: () => tonUmschalten() }), malen = () => { stumm.textContent = stand.stumm ? 'Stumm: Ton einschalten' : 'Alles stumm schalten'; stumm.setAttribute('aria-pressed', String(stand.stumm)); }; malen(); document.addEventListener('tonwechsel', malen);
   return el('div', { klasse: 'einstellungen' }, el('div', {}, stumm), regler('ton', 'Effekte', 0, 1), regler('musik', 'Musik', 0, 1), regler('maus', 'Mausgeschwindigkeit', 0.1, 3), regler('mausZielen', 'Maus beim Zielen', 0.1, 2));
 }
+
+// Steht unten auf jeder Karte (Start, Pause, Menü, Ergebnis), nie während einer laufenden Runde
+export const urheber = () => el('p', { klasse: 'urheber' }, 'Erstellt von ', el('a', { href: 'https://n-brand.github.io/portfolio/', target: '_blank', rel: 'noopener' }, 'Nicolas Brand'));

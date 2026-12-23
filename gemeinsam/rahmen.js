@@ -10,7 +10,7 @@ import { ton, tonUmschalten } from './ton.js';
 import './musik.js';
 import { MAUS_GRUND } from './balance.js';
 import { stand, verdienen, bestwert, verdienstFaktor } from './speicher.js';
-import { el, geld, sterne, einstellungen } from './anzeige.js';
+import { el, geld, sterne, einstellungen, urheber } from './anzeige.js';
 import { SPIELE, ladeInfo, ladeSpiel } from '../spiele/liste.js';
 
 const id = (n) => document.getElementById(n), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), BLICK = 70;
@@ -68,7 +68,7 @@ class Rahmen {
   _loslassen() { this.taste.schiessen = this.taste.zielen = 0; if (document.pointerLockElement) document.exitPointerLock(); }
 
   // ---- Ablauf ----
-  tafel(...inhalt) { const t = id('tafel'); t.replaceChildren(el('div', { klasse: 'karte' }, ...inhalt)); t.hidden = false; t.className = ''; id('hud').classList.add('ruhig'); t.querySelector('button.haupt')?.focus({ preventScroll: true }); return t; }
+  tafel(...inhalt) { const t = id('tafel'); t.replaceChildren(el('div', { klasse: 'karte' }, ...inhalt, urheber())); t.hidden = false; t.className = ''; id('hud').classList.add('ruhig'); t.querySelector('button.haupt')?.focus({ preventScroll: true }); return t; }
   startTafel() {
     this.zustand = 'start';
     this.tafel(el('h1', {}, this.info.name), el('p', {}, this.info.erklaerung), el('ul', { klasse: 'steuerung' }, ...this.info.steuerung.map(([t, x]) => el('li', {}, el('kbd', {}, t), x))),
@@ -155,7 +155,7 @@ if (!SPIELE.includes(wahl)) location.replace('./');
 else {
   try {
     const info = await ladeInfo(wahl); document.title = info.name;
-    if (!matchMedia('(any-pointer: fine)').matches) id('tafel').replaceChildren(el('div', { klasse: 'karte' }, el('h1', {}, info.name), el('p', {}, 'Das Spiel braucht Maus und Tastatur und läuft am Handy nicht. Startseite, Waffen und Kisten gehen auch hier.'), el('a', { klasse: 'knopf haupt', href: './' }, 'Zur Startseite')));
+    if (!matchMedia('(any-pointer: fine)').matches) id('tafel').replaceChildren(el('div', { klasse: 'karte' }, el('h1', {}, info.name), el('p', {}, 'Das Spiel braucht Maus und Tastatur und läuft am Handy nicht. Startseite, Waffen und Kisten gehen auch hier.'), el('a', { klasse: 'knopf haupt', href: './' }, 'Zur Startseite'), urheber()));
     else { const r = new Rahmen(info, await ladeSpiel(wahl)); if (new URLSearchParams(location.search).has('test')) window.r = r; }
-  } catch (f) { console.error(f); id('tafel').replaceChildren(el('div', { klasse: 'karte' }, el('h1', {}, 'Das Spiel konnte nicht starten'), el('p', {}, `3D (WebGL) fehlt oder eine Datei wurde nicht geladen: ${f.message}`), el('a', { klasse: 'knopf', href: './' }, 'Zur Startseite'))); }
+  } catch (f) { console.error(f); id('tafel').replaceChildren(el('div', { klasse: 'karte' }, el('h1', {}, 'Das Spiel konnte nicht starten'), el('p', {}, `3D (WebGL) fehlt oder eine Datei wurde nicht geladen: ${f.message}`), el('a', { klasse: 'knopf', href: './' }, 'Zur Startseite'), urheber())); }
 }
