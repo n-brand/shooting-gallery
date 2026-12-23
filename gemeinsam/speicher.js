@@ -6,7 +6,7 @@ import { ziehen, wert, direktpreis } from './kisten.js';
 const SCHLUESSEL = 'waffen-browsergame' + (new URLSearchParams(globalThis.location?.search ?? '').has('test') ? '-test' : '');
 const neu = () => ({
   geld: START_GELD, waffen: [{ id: 1, typ: 'pistole', stufe: 0, zustand: 0.7 }], naechsteId: 2, gewaehlt: { pistole: 1 },
-  verbesserungen: {}, kistenZaehler: 0, kistenGesamt: 0, best: {}, spass: {}, gespielt: {}, ton: 0.6, musik: 0.4, stumm: false, maus: 1, mausZielen: 0.8,
+  verbesserungen: {}, kistenZaehler: 0, kistenGesamt: 0, best: {}, spass: {}, gespielt: {}, staende: { wahl: 'jahrmarkt', offen: ['jahrmarkt'], best: {} }, ton: 0.6, musik: 0.4, stumm: false, maus: 1, mausZielen: 0.8,
 });
 
 function laden() {
@@ -17,6 +17,7 @@ function laden() {
   } catch { /* kein Speicher: Spiel läuft trotzdem, merkt sich aber nichts */ }
   if (!Array.isArray(s.waffen)) s.waffen = [];
   s.waffen = s.waffen.filter((w) => w && WAFFEN[w.typ] && STUFEN[w.stufe] && Number.isFinite(w.zustand));
+  if (!Array.isArray(s.staende.offen) || typeof s.staende.best !== 'object') s.staende = neu().staende;
   s.geld = Math.max(0, Math.round(s.geld) || 0);
   s.kistenZaehler = Math.min(KISTE.garantieNach - 1, Math.max(0, Math.floor(s.kistenZaehler) || 0));
   return s;
@@ -90,4 +91,7 @@ export function bestwert(spiel, zahl, besser = 'hoch') {
   sichern(); return neuer;
 }
 export function bewerten(spiel, punkte) { stand.spass[spiel] = punkte; sichern(); }
+export function standOeffnen(id, preis) { if (stand.staende.offen.includes(id) || !bezahlen(preis)) return false; stand.staende.offen.push(id); sichern(); return true; }
+export function standWaehlen(id) { if (stand.staende.offen.includes(id)) { stand.staende.wahl = id; sichern(); } }
+export function standBest(id, punkte) { const neuer = punkte > (stand.staende.best[id] ?? -1); if (neuer) stand.staende.best[id] = punkte; sichern(); return neuer; }
 export function einstellen(name, zahl) { stand[name] = zahl; sichern(); }

@@ -1,1 +1,1 @@
-{ "name": "waffen-browsergame", "private": true, "type": "module", "scripts": { "start": "node tools/server.js", "test": "node --test" } }
+{ "name": "shooting-gallery", "private": true, "type": "module", "scripts": { "start": "node tools/server.js", "test": "node --test" } }

@@ -66,7 +66,15 @@ export const SCHIESSSTAND = {
     { name: 'Bewegliche Scheiben', dauer: 35 },
     { name: 'Alles zusammen', dauer: 45 },
   ],
-  geld: { dose: 2, flasche: 2, scheibe: 3, teller: 4, gold: 15 },
+  // preis = einmalig freischalten, geld = Faktor auf den Verdienst, tempo = Scheiben, knall = Anteil Knalldosen,
+  // tellerAb = ab welchem Durchgang (0 bis 2) Teller fliegen, sterne = Punkte für 1, 2, 3 Sterne
+  staende: {
+    jahrmarkt: { name: 'Jahrmarkt', text: 'Dosen, Flaschen und ein Turm zum Schluss.', preis: 0, geld: 1, tempo: 1, knall: 0.08, tellerAb: 2, finale: 'turm', sterne: [2000, 4500, 8000] },
+    steinbruch: { name: 'Steinbruch', text: 'Schnellere Scheiben, mehr Knalldosen, zum Schluss eine Mauer.', preis: 500, geld: 1.3, tempo: 1.35, knall: 0.14, tellerAb: 1, finale: 'mauer', sterne: [2000, 4500, 7500] },
+    schrottplatz: { name: 'Schrottplatz', text: 'Teller in jedem Durchgang, rasante Scheiben, zum Schluss ein Auto.', preis: 1200, geld: 1.7, tempo: 1.7, knall: 0.2, tellerAb: 0, finale: 'auto', sterne: [2500, 5000, 8500] },
+  },
+  finale: { punkteJeStern: 500, geldJeStern: 25 },
+  geld: { dose: 2, flasche: 2, knalldose: 3, scheibe: 3, teller: 4, gold: 15 },
   serieSchritt: 5,        // alle 5 Treffer steigt der Faktor
   serieFaktor: 0.5,       // um so viel
   serieMax: 3,

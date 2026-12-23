@@ -22,4 +22,4 @@ createServer(async (anfrage, antwort) => {
   } catch {
     antwort.writeHead(404).end('Nicht gefunden');
   }
-}).listen(port, '127.0.0.1', () => console.log(`WaffenBrowsergame: http://localhost:${port}`));
+}).listen(port, '127.0.0.1', () => console.log(`Shooting Gallery: http://localhost:${port}`));

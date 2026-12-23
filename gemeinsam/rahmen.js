@@ -63,6 +63,7 @@ class Rahmen {
     // Klappt das Fangen des Mauszeigers nicht (manche eingebetteten Browser), geht es ohne weiter
     try { await id('bild').requestPointerLock({ unadjustedMovement: true }); this.ohneFang = false; }
     catch { try { await id('bild').requestPointerLock(); this.ohneFang = false; } catch { this.ohneFang = true; } }
+    if (this.zustand !== 'laeuft' && document.pointerLockElement) document.exitPointerLock(); // inzwischen ist ein Menü offen
   }
   _loslassen() { this.taste.schiessen = this.taste.zielen = 0; if (document.pointerLockElement) document.exitPointerLock(); }
 

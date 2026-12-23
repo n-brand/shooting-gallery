@@ -1,12 +1,13 @@
 // Startseite: Testspiele, Waffenkiste, Inventar, Laden
 import * as THREE from './lib/three.module.min.js';
-import { WAFFEN, STUFEN, KISTE } from './gemeinsam/balance.js';
+import { WAFFEN, STUFEN, KISTE, SCHIESSSTAND } from './gemeinsam/balance.js';
 import { chancen, bisGarantie, erwarteterWert, wert, direktpreis, zustandName, TYPEN } from './gemeinsam/kisten.js';
 import * as S from './gemeinsam/speicher.js';
-import { el, geld, bewertung, verbesserungen, einstellungen } from './gemeinsam/anzeige.js';
+import { el, geld, sterne, bewertung, verbesserungen, einstellungen } from './gemeinsam/anzeige.js';
 import { waffenModell } from './gemeinsam/modelle.js';
 import { ton, tonUmschalten, stufenTon } from './gemeinsam/ton.js';
 import './gemeinsam/musik.js';
+import { AUSSEHEN } from './spiele/schiessstand/staende.js';
 import { SPIELE, ladeInfo } from './spiele/liste.js';
 
 const id = (n) => document.getElementById(n);
@@ -26,17 +27,20 @@ function waffenBild(w) {
 function lichter(s) { s.add(new THREE.HemisphereLight(0xe8f0ff, 0x6b5b45, 2.6)); const l = new THREE.DirectionalLight(0xfff0dc, 4); l.position.set(2, 3, 1.5); s.add(l); const f = new THREE.DirectionalLight(0x9fc4ff, 1.6); f.position.set(-1, 0.5, -2); s.add(f); }
 
 // ---- Testspiele ----
+const HAUPT = 'schiessstand';
+function haupt() {
+  const i = infos.find((x) => x.id === HAUPT), st = S.stand.staende;
+  id('haupt').replaceChildren(...Object.entries(SCHIESSSTAND.staende).map(([k, s]) => { const offen = st.offen.includes(k), b = st.best[k];
+    return el('article', { klasse: 'standinfo', stil: `--f:${AUSSEHEN[k].karte}` }, el('b', {}, s.name), el('span', {}, s.text), el('small', {}, offen ? (b === undefined ? 'Noch nicht gespielt' : `${sterne(s.sterne.filter((x) => b >= x).length)}  ${b} Punkte`) : `Im Spiel freischalten: ${geld(s.preis)}`)); }),
+    el('a', { klasse: 'knopf haupt gross', href: `spiel.html?spiel=${i.id}` }, 'Schiessstand spielen'));
+}
 function spiele() {
-  id('spielliste').replaceChildren(...infos.map((i, n) => {
+  haupt();
+  id('spielliste').replaceChildren(...infos.filter((i) => i.id !== HAUPT).map((i, n) => {
     const b = S.stand.best[i.id];
     return el('article', { klasse: 'spielkarte', stil: `--f:${i.farbe}` }, el('a', { klasse: 'titelbild', href: `spiel.html?spiel=${i.id}`, 'aria-label': `${i.name} spielen` }, el('span', {}, String(n + 1)), el('b', {}, i.name)), el('p', {}, i.kurz),
-      el('dl', {}, el('dt', {}, 'Bestwert'), el('dd', {}, b === undefined ? 'noch nicht gespielt' : i.best(b)), el('dt', {}, 'Dein Spass'), el('dd', {}, bewertung(S.stand.spass[i.id], (p) => { S.bewerten(i.id, p); rang(); }))), el('a', { klasse: 'knopf haupt', href: `spiel.html?spiel=${i.id}` }, 'Spielen'));
-  })); rang();
-}
-function rang() {
-  const l = infos.filter((i) => S.stand.spass[i.id]).sort((a, b) => S.stand.spass[b.id] - S.stand.spass[a.id]); if (!l.length) { id('rang').textContent = ''; return; }
-  const top = l.filter((i) => S.stand.spass[i.id] === S.stand.spass[l[0].id]), offen = infos.length - l.length;
-  id('rang').textContent = `Vorne liegt gerade: ${top.map((i) => i.name).join(' und ')} (${S.stand.spass[l[0].id]} von 5).` + (offen ? ` Noch ${offen} ohne Bewertung.` : '');
+      el('dl', {}, el('dt', {}, 'Bestwert'), el('dd', {}, b === undefined ? 'noch nicht gespielt' : i.best(b)), el('dt', {}, 'Dein Spass'), el('dd', {}, bewertung(S.stand.spass[i.id], (p) => { S.bewerten(i.id, p); }))), el('a', { klasse: 'knopf haupt', href: `spiel.html?spiel=${i.id}` }, 'Spielen'));
+  }));
 }
 
 // ---- Kiste ----
