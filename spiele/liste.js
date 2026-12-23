@@ -3,6 +3,7 @@ export const SPIELE = [
   'schiessstand',
   'zerstoerung',
   'werkstatt',
+  'trickschuss',
 ];
 export const ladeInfo = async (id) => ({ id, ...(await import(`./${id}/info.js`)).default });
 export const ladeSpiel = (id) => import(`./${id}/spiel.js`);
