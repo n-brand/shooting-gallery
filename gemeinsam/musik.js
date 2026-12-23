@@ -1,4 +1,4 @@
-// Ruhige Hintergrundmusik für Startseite und alle Testspiele. Jedes Stück wird neu komponiert (eigene Musik, keine Vorlage):
+// Ruhige Hintergrundmusik für Startseite und das Spiel. Jedes Stück wird neu komponiert (eigene Musik, keine Vorlage):
 // langsame Akkordflächen, darüber ein kleines Klaviermotiv, das wiederkehrt und sich leicht verändert, dazwischen Stille.
 import { stand } from './speicher.js';
 import { kontext, lauscher } from './ton.js';

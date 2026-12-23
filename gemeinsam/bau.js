@@ -1,4 +1,4 @@
-// Bausteine für die Testspiele: Material, Blöcke, Dosen, Flaschen, Fässer, Himmel
+// Bausteine für die Stände: Material, Blöcke, Dosen, Flaschen, Fässer, Himmel
 import * as THREE from '../lib/three.module.min.js';
 
 function muster(b, h, malen) { const c = document.createElement('canvas'); c.width = b; c.height = h; malen(c.getContext('2d'), b, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; }
@@ -51,14 +51,6 @@ export class Bau {
     const pk = [[0, 0], [0.055, 0], [0.058, 0.02], [0.058, 0.19], [0.045, 0.23], [0.02, 0.27], [0.02, 0.34], [0.025, 0.345], [0.025, 0.36], [0, 0.36]].map(([x, y]) => new THREE.Vector2(x * 1.15, y - 0.18));
     const n = new THREE.Mesh(new THREE.LatheGeometry(pk, 16), farbe(f, { transparent: true, opacity: 0.78, roughness: 0.1, metalness: 0.1 }));
     return this.anmelden(n, { halb: [0.06, 0.18, 0.06], pos, masse: 0.6, material: 'glas', leben: 1, ...rest });
-  }
-  // Zielscheibe: steht fest, bis sie getroffen wird, und fliegt dann weg. beiZiel(h, mitte) bei jedem ersten Treffer.
-  zielscheibe({ pos, radius = 0.4, gier = 0, beiZiel, pfosten = null, ...rest }) {
-    const g = new THREE.Group(); [[1, 0xf7f1e3], [0.72, 0xe0452e], [0.42, 0xf7f1e3], [0.18, 0xe0452e]].forEach(([f, c], i) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(radius * f, radius * f, 0.05, 28), farbe(c, { roughness: 0.6 })); m.rotation.x = Math.PI / 2; m.position.z = i * 0.012; g.add(m); });
-    const k = this.anmelden(g, { halb: [radius * 0.93, radius * 0.93, 0.05], pos, dreh: [0, gier, 0], masse: 0, material: 'metall', keinLoch: true, ...rest });
-    if (pfosten !== null) { const h = pos[1] - radius - pfosten; if (h > 0.05) this.block({ pos: [pos[0], pfosten + h / 2, pos[2]], groesse: [0.08, h, 0.08], mat: farbe(0x4b5560), material: 'metall', wand: false }); }
-    k.beiTreffer = (h) => { if (k.getroffen) return false; k.getroffen = true; k.setzeMasse(2.5); k.erneuern(); k.wecken(); this.r.spaeter(4, () => this.r.schrumpfen(k)); beiZiel(h, h.punkt.distanceTo(k.pos) < radius * 0.25 + 0.05); return 'weg'; };
-    return k;
   }
   // Rotes Fass: explodiert bei Treffer
   fass({ pos, radius = 4, wucht = 11, schaden = 90, kraft = 14, masse = 18, ...rest }) {

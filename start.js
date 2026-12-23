@@ -1,17 +1,15 @@
-// Startseite: Testspiele, Waffenkiste, Inventar, Laden
+// Startseite: Schiessstand, Waffenkiste, Inventar, Laden
 import * as THREE from './lib/three.module.min.js';
 import { WAFFEN, STUFEN, KISTE, SCHIESSSTAND } from './gemeinsam/balance.js';
 import { chancen, bisGarantie, erwarteterWert, wert, direktpreis, zustandName, TYPEN } from './gemeinsam/kisten.js';
 import * as S from './gemeinsam/speicher.js';
-import { el, geld, sterne, bewertung, verbesserungen, einstellungen } from './gemeinsam/anzeige.js';
+import { el, geld, sterne, verbesserungen, einstellungen } from './gemeinsam/anzeige.js';
 import { waffenModell } from './gemeinsam/modelle.js';
 import { ton, tonUmschalten, stufenTon } from './gemeinsam/ton.js';
 import './gemeinsam/musik.js';
 import { AUSSEHEN } from './spiele/schiessstand/staende.js';
-import { SPIELE, ladeInfo } from './spiele/liste.js';
 
 const id = (n) => document.getElementById(n);
-const infos = await Promise.all(SPIELE.map(ladeInfo));
 id('handy').hidden = matchMedia('(any-pointer: fine)').matches;
 
 // ---- Kleine Waffenbilder: ein gemeinsamer Zeichner, Ergebnis als Bilddatei im Speicher ----
@@ -26,22 +24,14 @@ function waffenBild(w) {
 }
 function lichter(s) { s.add(new THREE.HemisphereLight(0xe8f0ff, 0x6b5b45, 2.6)); const l = new THREE.DirectionalLight(0xfff0dc, 4); l.position.set(2, 3, 1.5); s.add(l); const f = new THREE.DirectionalLight(0x9fc4ff, 1.6); f.position.set(-1, 0.5, -2); s.add(f); }
 
-// ---- Testspiele ----
-const HAUPT = 'schiessstand';
+// ---- Schiessstand ----
 function haupt() {
-  const i = infos.find((x) => x.id === HAUPT), st = S.stand.staende;
+  const st = S.stand.staende;
   id('haupt').replaceChildren(...Object.entries(SCHIESSSTAND.staende).map(([k, s]) => { const offen = st.offen.includes(k), b = st.best[k];
     return el('article', { klasse: 'standinfo', stil: `--f:${AUSSEHEN[k].karte}` }, el('b', {}, s.name), el('span', {}, s.text), el('small', {}, offen ? (b === undefined ? 'Noch nicht gespielt' : `${sterne(s.sterne.filter((x) => b >= x).length)}  ${b} Punkte`) : `Im Spiel freischalten: ${geld(s.preis)}`)); }),
-    el('a', { klasse: 'knopf haupt gross', href: `spiel.html?spiel=${i.id}` }, 'Schiessstand spielen'));
+    el('a', { klasse: 'knopf haupt gross', href: 'spiel.html?spiel=schiessstand' }, 'Schiessstand spielen'));
 }
-function spiele() {
-  haupt();
-  id('spielliste').replaceChildren(...infos.filter((i) => i.id !== HAUPT).map((i, n) => {
-    const b = S.stand.best[i.id];
-    return el('article', { klasse: 'spielkarte', stil: `--f:${i.farbe}` }, el('a', { klasse: 'titelbild', href: `spiel.html?spiel=${i.id}`, 'aria-label': `${i.name} spielen` }, el('span', {}, String(n + 1)), el('b', {}, i.name)), el('p', {}, i.kurz),
-      el('dl', {}, el('dt', {}, 'Bestwert'), el('dd', {}, b === undefined ? 'noch nicht gespielt' : i.best(b)), el('dt', {}, 'Dein Spass'), el('dd', {}, bewertung(S.stand.spass[i.id], (p) => { S.bewerten(i.id, p); }))), el('a', { klasse: 'knopf haupt', href: `spiel.html?spiel=${i.id}` }, 'Spielen'));
-  }));
-}
+
 
 // ---- Kiste ----
 let oeffnet = false;
@@ -50,7 +40,7 @@ function kistenInfo() {
   id('kisteninfo').replaceChildren(el('table', { klasse: 'chancen' }, el('caption', {}, 'Chancen deiner nächsten Kiste'), ...STUFEN.map((s, i) => el('tr', { stil: `--f:${s.farbe}` }, el('th', { scope: 'row' }, s.name), el('td', { klasse: 'balken' }, el('i', { stil: `width:${c[i]}%` })), el('td', {}, prozent(c[i]))))),
     el('p', {}, rest === 1 ? 'Garantie: Diese Kiste enthält mindestens Selten.' : `Spätestens in ${rest} Kisten ist mindestens Selten garantiert.`), el('div', { klasse: 'zaehler', role: 'img', 'aria-label': `${z} von ${KISTE.garantieNach} Kisten bis zur Garantie` }, ...Array.from({ length: KISTE.garantieNach }, (_, i) => el('i', { klasse: i < z ? 'an' : '' }))),
     el('p', { klasse: 'klein' }, `Jede Waffenart ist gleich wahrscheinlich. Im Schnitt ist der Inhalt dieser Kiste ${geld(erwarteterWert(z))} wert, sie kostet ${geld(KISTE.preis)}.`),
-    el('button', { type: 'button', klasse: 'haupt', id: 'oeffnen', disabled: arm || oeffnet, onclick: oeffnen }, `Kiste öffnen für ${geld(KISTE.preis)}`), arm ? el('p', { klasse: 'klein' }, `Dir fehlen ${geld(KISTE.preis - S.stand.geld)}. Geld gibt es in den Testspielen.`) : '');
+    el('button', { type: 'button', klasse: 'haupt', id: 'oeffnen', disabled: arm || oeffnet, onclick: oeffnen }, `Kiste öffnen für ${geld(KISTE.preis)}`), arm ? el('p', { klasse: 'klein' }, `Dir fehlen ${geld(KISTE.preis - S.stand.geld)}. Geld gibt es am Schiessstand.`) : '');
 }
 const B = (() => {
   try {
@@ -95,7 +85,7 @@ function inventar() {
   const l = [...S.stand.waffen].sort((a, b) => b.stufe - a.stufe || wert(b) - wert(a));
   id('inventar').replaceChildren(...(l.length ? l.map((w) => { const s = STUFEN[w.stufe], an = S.stand.gewaehlt[w.typ] === w.id, v = wert(w);
     return el('article', { klasse: `waffe${an ? ' an' : ''}`, stil: `--f:${s.farbe}` }, el('img', { src: waffenBild(w), alt: '' }), el('b', {}, WAFFEN[w.typ].name), el('span', { klasse: 'stufe' }, s.name), el('small', {}, `Zustand ${Math.round(w.zustand * 100)} % (${zustandName(w.zustand)})`), el('small', {}, `+${Math.round(s.verdienst * 100)} % Geld${s.ruhe ? `, −${Math.round(s.ruhe * 100)} % Rückstoss` : ''}`),
-      el('div', {}, an ? el('span', { klasse: 'marke' }, 'Ausgerüstet') : el('button', { type: 'button', onclick: () => { S.waehlen(w.id); ton('schlitten'); alles(); } }, 'Ausrüsten'), el('button', { type: 'button', onclick: (e) => sicher(e.currentTarget, w.stufe >= 2, () => { S.verkaufen(w.id); ton('geld'); alles(); }) }, `Verkaufen ${geld(v)}`))); }) : [el('p', {}, 'Du hast gerade keine eigene Waffe. In den Testspielen bekommst du Leihwaffen.')]));
+      el('div', {}, an ? el('span', { klasse: 'marke' }, 'Ausgerüstet') : el('button', { type: 'button', onclick: () => { S.waehlen(w.id); ton('schlitten'); alles(); } }, 'Ausrüsten'), el('button', { type: 'button', onclick: (e) => sicher(e.currentTarget, w.stufe >= 2, () => { S.verkaufen(w.id); ton('geld'); alles(); }) }, `Verkaufen ${geld(v)}`))); }) : [el('p', {}, 'Du hast gerade keine eigene Waffe. Am Schiessstand bekommst du Leihwaffen.')]));
 }
 // Wertvolles fragt einmal nach
 function sicher(knopf, fragen, fn) { if (!fragen || knopf.dataset.sicher) return fn(); knopf.dataset.sicher = 1; const alt = knopf.textContent; knopf.textContent = 'Wirklich verkaufen?'; setTimeout(() => { if (knopf.isConnected) { delete knopf.dataset.sicher; knopf.textContent = alt; } }, 2500); }
@@ -108,6 +98,6 @@ const ausbau = verbesserungen(() => alles()); id('ausbau').append(ausbau);
 function alles(mitInventar = true) { id('geld').textContent = geld(S.stand.geld); id('ton').textContent = S.stand.stumm ? 'Ton aus' : 'Ton an'; kistenInfo(); if (mitInventar) inventar(); laden(); ausbau.neu(); }
 id('einstellungen').append(einstellungen()); document.addEventListener('tonwechsel', () => alles(false));
 id('ton').addEventListener('click', () => tonUmschalten());
-id('reset').addEventListener('click', (e) => { const k = e.currentTarget; if (!k.dataset.sicher) { k.dataset.sicher = 1; k.textContent = 'Wirklich alles löschen?'; setTimeout(() => { delete k.dataset.sicher; k.textContent = 'Spielstand löschen'; }, 3000); return; } S.zuruecksetzen(); spiele(); alles(); });
-addEventListener('pageshow', (e) => { if (e.persisted) { S.neuLaden(); spiele(); alles(); } });
-spiele(); alles();
+id('reset').addEventListener('click', (e) => { const k = e.currentTarget; if (!k.dataset.sicher) { k.dataset.sicher = 1; k.textContent = 'Wirklich alles löschen?'; setTimeout(() => { delete k.dataset.sicher; k.textContent = 'Spielstand löschen'; }, 3000); return; } S.zuruecksetzen(); haupt(); alles(); });
+addEventListener('pageshow', (e) => { if (e.persisted) { S.neuLaden(); haupt(); alles(); } });
+haupt(); alles();

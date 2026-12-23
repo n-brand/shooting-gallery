@@ -13,12 +13,6 @@ export const zeit = (s) => `${Math.floor(s / 60)}:${(s % 60).toFixed(2).padStart
 export const sterne = (n, von = 3) => '★'.repeat(n) + '☆'.repeat(Math.max(0, von - n));
 export const WAFFEN_NAMEN = Object.fromEntries(Object.entries(WAFFEN).map(([k, v]) => [k, v.name]));
 
-export function bewertung(wert, beiWahl) {
-  const g = el('div', { klasse: 'bewertung', role: 'group', 'aria-label': 'Spass-Bewertung' });
-  const malen = (w) => g.replaceChildren(...[1, 2, 3, 4, 5].map((n) => el('button', { type: 'button', klasse: n <= w ? 'an' : '', 'aria-label': `${n} von 5`, 'aria-pressed': String(n === w), onclick: () => { ton('klick'); malen(n); beiWahl(n); } }, '★')));
-  malen(wert ?? 0); return g;
-}
-
 // Kaufliste der Verbesserungen; ids = welche angeboten werden
 export function verbesserungen(beiKauf, ids = Object.keys(VERBESSERUNGEN)) {
   const g = el('div', { klasse: 'verbesserungen' });

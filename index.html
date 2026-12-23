@@ -7,12 +7,12 @@
 <body class="start">
 <header><h1>Shooting Gallery</h1><nav><a href="#spiele">Spielen</a><a href="#kiste">Waffenkiste</a><a href="#waffen">Meine Waffen</a><a href="#laden">Laden</a><a href="#einstellungen">Einstellungen</a></nav><button id="ton" type="button"></button><strong id="geld"></strong></header>
 <main>
-  <p id="handy" hidden>Du bist an einem Gerät ohne Maus. Startseite, Kisten und Laden gehen hier, die Testspiele brauchen einen PC mit Maus und Tastatur.</p>
-  <section id="spiele"><h2>Schiessstand</h2><p>Dein Hauptspiel: drei Stände, Serien, Knalldosen und ein Finale zum Zerlegen.</p><div id="haupt"></div><h3>Weitere Testspiele</h3><div id="spielliste"></div></section>
+  <p id="handy" hidden>Du bist an einem Gerät ohne Maus. Startseite, Kisten und Laden gehen hier, der Schiessstand braucht einen PC mit Maus und Tastatur.</p>
+  <section id="spiele"><h2>Schiessstand</h2><p>Drei Stände, Serien, Knalldosen und ein Finale zum Zerlegen.</p><div id="haupt"></div></section>
   <section id="kiste"><h2>Waffenkiste</h2><div class="kiste-raster"><div id="buehne"><canvas id="kistenbild"></canvas><div id="ergebnis" aria-live="polite"></div></div><div id="kisteninfo"></div></div></section>
-  <section id="waffen"><h2>Meine Waffen</h2><p>Eine Waffe je Art ist ausgerüstet. Fehlt dir eine Art, bekommst du im Testspiel eine Leihwaffe ohne Bonus.</p><div id="inventar"></div></section>
-  <section id="laden"><h2>Laden</h2><p>Jede Waffe gibt es auch direkt, immer fabrikneu.</p><div id="direkt"></div><h3>Verbesserungen für alle Testspiele</h3><div id="ausbau"></div></section>
-  <section id="einstellungen"><h2>Einstellungen</h2><p>Gelten für alle Testspiele und bleiben in diesem Browser gespeichert. „Maus beim Zielen“ gilt, solange du die rechte Maustaste hältst.</p></section>
+  <section id="waffen"><h2>Meine Waffen</h2><p>Eine Waffe je Art ist ausgerüstet. Fehlt dir eine Art, bekommst du am Stand eine Leihwaffe ohne Bonus.</p><div id="inventar"></div></section>
+  <section id="laden"><h2>Laden</h2><p>Jede Waffe gibt es auch direkt, immer fabrikneu.</p><div id="direkt"></div><h3>Verbesserungen für alle Stände</h3><div id="ausbau"></div></section>
+  <section id="einstellungen"><h2>Einstellungen</h2><p>Gelten an allen Ständen und bleiben in diesem Browser gespeichert. „Maus beim Zielen“ gilt, solange du die rechte Maustaste hältst.</p></section>
   <footer><p>Nur Spielgeld, kein Echtgeld, kein Handel. Alles wird nur in diesem Browser gespeichert.</p><button id="reset" type="button">Spielstand löschen</button></footer>
 </main>
 <script type="module" src="start.js"></script>

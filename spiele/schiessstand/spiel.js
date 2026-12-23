@@ -1,5 +1,5 @@
 import * as THREE from '../../lib/three.module.min.js';
-import { SCHIESSSTAND as Z, ZERSTOERUNG } from '../../gemeinsam/balance.js';
+import { SCHIESSSTAND as Z, BAUWERKE } from '../../gemeinsam/balance.js';
 import { material, farbe } from '../../gemeinsam/bau.js';
 import { ton, serienTon } from '../../gemeinsam/ton.js';
 import { el, verbesserungen, geld, sterne } from '../../gemeinsam/anzeige.js';
@@ -111,7 +111,7 @@ export class Spiel {
   }
   _laden() {
     const letzter = this.durchgang === Z.durchgaenge.length - 1, g = el('b', {}, geld(stand.geld)), liste = verbesserungen(() => { g.textContent = geld(stand.geld); this.r.waffen.auffrischen(); });
-    this.r.menue(el('h1', {}, 'Kurze Pause'), el('p', {}, `Bisher ${this.treffer} Treffer, längste Serie ${this.besteSerie}. Du hast `, g, '.'), liste, el('button', { type: 'button', klasse: 'haupt', onclick: () => { this.r.weiter(); this._naechster(); } }, letzter ? `Zum Finale: ${ZERSTOERUNG[this.S.finale].name} zerlegen` : `Weiter: ${Z.durchgaenge[this.durchgang + 1].name}`));
+    this.r.menue(el('h1', {}, 'Kurze Pause'), el('p', {}, `Bisher ${this.treffer} Treffer, längste Serie ${this.besteSerie}. Du hast `, g, '.'), liste, el('button', { type: 'button', klasse: 'haupt', onclick: () => { this.r.weiter(); this._naechster(); } }, letzter ? `Zum Finale: ${BAUWERKE[this.S.finale].name} zerlegen` : `Weiter: ${Z.durchgaenge[this.durchgang + 1].name}`));
   }
 
   // ---- Finale: ein Bauwerk mit möglichst wenig Schuss zerlegen ----
@@ -120,7 +120,7 @@ export class Spiel {
     this.fest = new Set(this.r.welt.koerper.filter((k) => !k.weg)); this.r.waffen.ausruesten(['pistole', 'schrotflinte', 'scharfschuetzengewehr', 'granatwerfer'], this.r.waffen.akt?.typ); this._finaleBauen();
   }
   _finaleBauen() {
-    for (const k of [...this.r.welt.koerper]) if (!this.fest.has(k)) this.r.entfernen(k); const F = ZERSTOERUNG[this.S.finale];
+    for (const k of [...this.r.welt.koerper]) if (!this.fest.has(k)) this.r.entfernen(k); const F = BAUWERKE[this.S.finale];
     this.finale = { schuesse: 0, fertig: false, F, bau: new Bauwerk(this.r, this.S.finale, FINALE_Z) }; this.r.hud.meldung(`Finale: ${F.name}`, 'gold', 1.8); this.r.hud.hinweis(`Mit wenig Schuss zerlegen: 3 Sterne mit ${F.sterne[0]}, 2 Sterne bis ${F.sterne[1]} Schuss. T baut neu auf.`);
   }
   _finaleSterne() { const { schuesse, F } = this.finale; return schuesse <= F.sterne[0] ? 3 : schuesse <= F.sterne[1] ? 2 : 1; }

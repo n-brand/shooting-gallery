@@ -1,4 +1,4 @@
-// Waffe in der Hand: schiessen, Rückstoss, nachladen, zielen, wechseln. Benutzt in allen Testspielen.
+// Waffe in der Hand: schiessen, Rückstoss, nachladen, zielen, wechseln.
 import * as THREE from '../lib/three.module.min.js';
 import { WAFFEN, STUFEN } from './balance.js';
 import { eigene, wirkung } from './speicher.js';
@@ -21,7 +21,7 @@ export class Waffen {
     this.huelsenGeo = new THREE.CylinderGeometry(0.004, 0.004, 0.018, 8); this.huelsenMat = new THREE.MeshStandardMaterial({ color: 0xd9ad4c, metalness: 0.6, roughness: 0.3 });
     this.granatGeo = new THREE.SphereGeometry(0.07, 12, 10); this.granatMat = new THREE.MeshStandardMaterial({ color: 0x5a6a35, emissive: 0x332200 });
   }
-  // typen = Liste aus Waffen-Namen. eigen: { typ, werte, modell } für eine gebaute Waffe (Werkstatt)
+  // typen = Liste aus Waffen-Namen. eigen: { typ, werte, modell } für eine Waffe mit eigenen Werten
   ausruesten(typen, start = typen[0]) {
     this.liste.forEach((w) => this.szene.remove(w.modell));
     this.liste = typen.map((t) => (typeof t === 'string' ? this._bauen(t) : { ...t, name: t.werte.name, voll: t.werte.magazin, mag: t.werte.magazin, ruhe: 1, tempo: 1 }));

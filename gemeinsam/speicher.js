@@ -1,4 +1,4 @@
-// Spielstand im Browser: Geld, Waffen, Verbesserungen, Bestwerte, Spass-Bewertungen
+// Spielstand im Browser: Geld, Waffen, Verbesserungen, Bestwerte
 import { START_GELD, WAFFEN, STUFEN, VERBESSERUNGEN, KISTE } from './balance.js';
 import { ziehen, wert, direktpreis } from './kisten.js';
 
@@ -6,7 +6,7 @@ import { ziehen, wert, direktpreis } from './kisten.js';
 const SCHLUESSEL = 'waffen-browsergame' + (new URLSearchParams(globalThis.location?.search ?? '').has('test') ? '-test' : '');
 const neu = () => ({
   geld: START_GELD, waffen: [{ id: 1, typ: 'pistole', stufe: 0, zustand: 0.7 }], naechsteId: 2, gewaehlt: { pistole: 1 },
-  verbesserungen: {}, kistenZaehler: 0, kistenGesamt: 0, best: {}, spass: {}, gespielt: {}, staende: { wahl: 'jahrmarkt', offen: ['jahrmarkt'], best: {} }, ton: 0.6, musik: 0.4, stumm: false, maus: 1, mausZielen: 0.8,
+  verbesserungen: {}, kistenZaehler: 0, kistenGesamt: 0, best: {}, gespielt: {}, staende: { wahl: 'jahrmarkt', offen: ['jahrmarkt'], best: {} }, ton: 0.6, musik: 0.4, stumm: false, maus: 1, mausZielen: 0.8,
 });
 
 function laden() {
@@ -90,7 +90,6 @@ export function bestwert(spiel, zahl, besser = 'hoch') {
   stand.gespielt[spiel] = (stand.gespielt[spiel] ?? 0) + 1;
   sichern(); return neuer;
 }
-export function bewerten(spiel, punkte) { stand.spass[spiel] = punkte; sichern(); }
 export function standOeffnen(id, preis) { if (stand.staende.offen.includes(id) || !bezahlen(preis)) return false; stand.staende.offen.push(id); sichern(); return true; }
 export function standWaehlen(id) { if (stand.staende.offen.includes(id)) { stand.staende.wahl = id; sichern(); } }
 export function standBest(id, punkte) { const neuer = punkte > (stand.staende.best[id] ?? -1); if (neuer) stand.staende.best[id] = punkte; sichern(); return neuer; }

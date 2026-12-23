@@ -1,4 +1,4 @@
-// Gemeinsamer Rahmen aller Testspiele: Bild, Eingabe, Ablauf (Start, Pause, Ende), Treffer und Explosionen.
+// Gemeinsamer Rahmen aller Spiele: Bild, Eingabe, Ablauf (Start, Pause, Ende), Treffer und Explosionen.
 import * as THREE from '../lib/three.module.min.js';
 import { Welt } from './physik.js';
 import { Bau } from './bau.js';
@@ -9,8 +9,8 @@ import { Hud } from './hud.js';
 import { ton, tonUmschalten } from './ton.js';
 import './musik.js';
 import { MAUS_GRUND } from './balance.js';
-import { stand, verdienen, bestwert, bewerten, verdienstFaktor } from './speicher.js';
-import { el, geld, sterne, bewertung, einstellungen } from './anzeige.js';
+import { stand, verdienen, bestwert, verdienstFaktor } from './speicher.js';
+import { el, geld, sterne, einstellungen } from './anzeige.js';
 import { SPIELE, ladeInfo, ladeSpiel } from '../spiele/liste.js';
 
 const id = (n) => document.getElementById(n), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), BLICK = 70;
@@ -89,8 +89,7 @@ class Rahmen {
     const neu = bestwert(this.info.id, e.best, this.info.besser), i = SPIELE.indexOf(this.info.id), naechstes = SPIELE[(i + 1) % SPIELE.length];
     this.tafel(el('h1', {}, e.titel), e.sterne !== undefined ? el('div', { klasse: 'sterne' }, sterne(e.sterne)) : null, e.zusatz ?? null,
       el('table', {}, ...e.zeilen.map(([a, b]) => el('tr', {}, el('td', {}, a), el('td', {}, String(b)))), el('tr', { klasse: 'summe' }, el('td', {}, 'Verdient'), el('td', {}, geld(this.verdient))), el('tr', {}, el('td', {}, 'Bestwert'), el('td', {}, this.info.best(stand.best[this.info.id]) + (neu ? '  (neu!)' : '')))),
-      el('div', { klasse: 'spass' }, el('b', {}, 'Wie viel Spass hat es gemacht?'), bewertung(stand.spass[this.info.id], (n) => bewerten(this.info.id, n))),
-      el('button', { type: 'button', klasse: 'haupt', onclick: () => this.neuStart() }, 'Nochmal'), naechstes && naechstes !== this.info.id ? el('a', { klasse: 'knopf', href: `spiel.html?spiel=${naechstes}` }, 'Nächstes Testspiel') : null, el('a', { klasse: 'knopf', href: './' }, 'Zur Startseite'));
+      el('button', { type: 'button', klasse: 'haupt', onclick: () => this.neuStart() }, 'Nochmal'), naechstes && naechstes !== this.info.id ? el('a', { klasse: 'knopf', href: `spiel.html?spiel=${naechstes}` }, 'Nächstes Spiel') : null, el('a', { klasse: 'knopf', href: './' }, 'Zur Startseite'));
   }
 
   // ---- Spielregeln für alle ----
@@ -156,7 +155,7 @@ if (!SPIELE.includes(wahl)) location.replace('./');
 else {
   try {
     const info = await ladeInfo(wahl); document.title = info.name;
-    if (!matchMedia('(any-pointer: fine)').matches) id('tafel').replaceChildren(el('div', { klasse: 'karte' }, el('h1', {}, info.name), el('p', {}, 'Dieses Testspiel braucht Maus und Tastatur und läuft am Handy nicht. Startseite, Waffen und Kisten gehen auch hier.'), el('a', { klasse: 'knopf haupt', href: './' }, 'Zur Startseite')));
+    if (!matchMedia('(any-pointer: fine)').matches) id('tafel').replaceChildren(el('div', { klasse: 'karte' }, el('h1', {}, info.name), el('p', {}, 'Das Spiel braucht Maus und Tastatur und läuft am Handy nicht. Startseite, Waffen und Kisten gehen auch hier.'), el('a', { klasse: 'knopf haupt', href: './' }, 'Zur Startseite')));
     else { const r = new Rahmen(info, await ladeSpiel(wahl)); if (new URLSearchParams(location.search).has('test')) window.r = r; }
   } catch (f) { console.error(f); id('tafel').replaceChildren(el('div', { klasse: 'karte' }, el('h1', {}, 'Das Spiel konnte nicht starten'), el('p', {}, `3D (WebGL) fehlt oder eine Datei wurde nicht geladen: ${f.message}`), el('a', { klasse: 'knopf', href: './' }, 'Zur Startseite'))); }
 }

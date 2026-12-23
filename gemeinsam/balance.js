@@ -51,7 +51,7 @@ export const ZUSTAENDE = [
 ];
 export const DIREKTKAUF_FAKTOR = 1.3; // Direktkauf (immer Zustand 100 %) kostet Wert x Faktor
 
-// Verbesserungen gelten für alle Testspiele. stufen = Preise, wirkung = je Stufe
+// Verbesserungen gelten an jedem Stand. stufen = Preise, wirkung = je Stufe
 export const VERBESSERUNGEN = {
   magazin: { name: 'Grösseres Magazin', text: '+25 % Schuss je Stufe', wirkung: 0.25, preise: [80, 180, 350] },
   nachladen: { name: 'Schneller nachladen', text: '−15 % Ladezeit je Stufe', wirkung: 0.15, preise: [80, 180, 350] },
@@ -59,7 +59,7 @@ export const VERBESSERUNGEN = {
   verdienst: { name: 'Mehr Verdienst', text: '+10 % Geld je Stufe', wirkung: 0.10, preise: [120, 260, 500] },
 };
 
-// ---- Testspiele ----
+// ---- Schiessstand ----
 export const SCHIESSSTAND = {
   durchgaenge: [
     { name: 'Dosen und Flaschen', dauer: 35 },
@@ -81,51 +81,12 @@ export const SCHIESSSTAND = {
   goldAlle: 9,            // etwa alle x Sekunden eine goldene Dose
 };
 
-export const ZERSTOERUNG = {
+// Bauwerke im Finale
+export const BAUWERKE = {
   // sterne: [Schuss für 3 Sterne, für 2 Sterne]; anteil = so viel muss kaputt sein
   auto: { name: 'Auto', anteil: 0.9, sterne: [1, 3] },
   mauer: { name: 'Mauer', anteil: 0.75, sterne: [1, 4] },
   turm: { name: 'Turm', anteil: 0.75, sterne: [1, 4] },
-  geldJeStern: 35,
-};
-
-export const WERKSTATT = {
-  auftraege: 3,           // Aufträge je Runde
-  testZeit: 20,
-  scheiben: 6,
-  jeScheibe: 5,           // Lohn je getroffene Testscheibe
-  jeWunsch: 30,           // Lohn je erfüllter Wunsch
-  allesErfuellt: 25,      // Zuschlag, wenn alle Wünsche und das Budget passen
-  // Grundwerte der leeren Waffe. genau/ruhig/leise: 0 bis 10, gewicht in kg
-  grund: { genau: 3, ruhig: 3, leise: 2, gewicht: 0.9, schuss: 0 },
-  teile: {
-    lauf: { name: 'Lauf', wahl: {
-      kurz: { name: 'Kurz', kosten: 15, gewicht: 0.3 }, mittel: { name: 'Mittel', kosten: 25, genau: 2, ruhig: 1, gewicht: 0.6 }, lang: { name: 'Lang', kosten: 45, genau: 4, ruhig: 2, gewicht: 1.2 } } },
-    magazin: { name: 'Magazin', wahl: {
-      klein: { name: 'Klein', kosten: 5, schuss: 6, gewicht: 0.1 }, mittel: { name: 'Mittel', kosten: 15, schuss: 14, gewicht: 0.3 }, gross: { name: 'Gross', kosten: 30, schuss: 28, ruhig: 1, gewicht: 0.8 } } },
-    schaft: { name: 'Schaft', wahl: {
-      ohne: { name: 'Ohne', kosten: 0 }, holz: { name: 'Holz', kosten: 20, genau: 1, ruhig: 3, gewicht: 0.9 }, leicht: { name: 'Leicht', kosten: 40, genau: 1, ruhig: 2, gewicht: 0.3 } } },
-    visier: { name: 'Visier', wahl: {
-      offen: { name: 'Offen', kosten: 5 }, punkt: { name: 'Leuchtpunkt', kosten: 20, genau: 1, gewicht: 0.1 }, fernrohr: { name: 'Fernrohr', kosten: 45, genau: 2, gewicht: 0.4 } } },
-    muendung: { name: 'Mündung', wahl: {
-      ohne: { name: 'Ohne', kosten: 0 }, bremse: { name: 'Bremse', kosten: 20, ruhig: 2, leise: -1, gewicht: 0.2 }, daempfer: { name: 'Dämpfer', kosten: 35, leise: 6, gewicht: 0.4 } } },
-  },
-};
-
-export const TRICKSCHUSS = {
-  abpraller: 5,
-  // sterne je Rätsel: [Schuss für 3 Sterne, für 2 Sterne]
-  sterne: [1, 3],
-  geldJeStern: 30,
-};
-
-export const PARCOURS = {
-  medaillen: [
-    { name: 'Gold', zeit: 35, geld: 260, farbe: '#ffcf4a' },
-    { name: 'Silber', zeit: 50, geld: 190, farbe: '#d5dde6' },
-    { name: 'Bronze', zeit: 80, geld: 140, farbe: '#d58a4e' },
-  ],
-  geldOhne: 90,
 };
 
 export const LAUFEN = { tempo: 5.2, rennen: 8.2, sprung: 7.2, schwerkraft: 19, stufe: 0.45, augen: 1.65, radius: 0.35, hoehe: 1.75 };
