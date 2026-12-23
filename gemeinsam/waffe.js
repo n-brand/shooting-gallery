@@ -34,7 +34,7 @@ export class Waffen {
   auffrischen() { const t = this.akt?.typ; this.ausruesten(this.liste.map((w) => w.typ), t); }
   nehmen(i) {
     const w = this.liste[i]; if (!w || w === this.akt) return;
-    if (this.akt) this.akt.modell.visible = false; this.akt = w; w.modell.visible = true; this.laden = 0; this.ziehen = 1; this.sperre = 0.25; this.kick = this.schieber = 0; ton('schlitten'); this.r.hud.waffen(this);
+    if (this.akt) this.akt.modell.visible = false; this.akt = w; w.modell.visible = true; this.laden = 0; this.ziehen = 1; this.sperre = 0.25; this.kick = this.schieber = 0; ton('schlitten'); if (w.mag <= 0) this.nachladen(); this.r.hud.waffen(this);
   }
   wechseln(d) { const n = this.liste.length; if (n > 1) this.nehmen((this.liste.indexOf(this.akt) + d + n) % n); }
   nachladen() {

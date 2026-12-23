@@ -75,8 +75,8 @@ export const SCHIESSSTAND = {
 
 export const ZERSTOERUNG = {
   // sterne: [Schuss für 3 Sterne, für 2 Sterne]; anteil = so viel muss kaputt sein
-  auto: { name: 'Auto', anteil: 0.7, sterne: [1, 3] },
-  mauer: { name: 'Mauer', anteil: 0.6, sterne: [1, 4] },
+  auto: { name: 'Auto', anteil: 0.9, sterne: [1, 3] },
+  mauer: { name: 'Mauer', anteil: 0.75, sterne: [1, 4] },
   turm: { name: 'Turm', anteil: 0.75, sterne: [1, 4] },
   geldJeStern: 35,
 };
