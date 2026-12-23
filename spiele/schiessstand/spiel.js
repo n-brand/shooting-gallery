@@ -24,7 +24,7 @@ export class Spiel {
     for (const x of [-4.2, 4.2]) b.block({ pos: [x, 1.6, -0.95], groesse: [0.18, 3.2, 0.18], mat: dunkel, material: 'holz' }); b.schild('SCHIESSSTAND', { pos: [0, 4.6, -23.75], breite: 9, hoehe: 1.1, grund: '#8a2f24', schrift: '#ffe9c2' });
     for (let i = 0; i < 12; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.71, 0.05, 2), farbe(i % 2 ? 0xf3ead8 : 0xc43d2e)); b.deko(m, [-3.9 + i * 0.71, 3.25, -0.4], [0.3, 0, 0]); }
     for (const [x, z] of [[-18, -20], [19, -24], [-21, -8], [22, -12], [-10, -32], [6, -34], [15, -36]]) b.baum(x, z, zuf(1, 1.7));
-    this.sockel = b.block({ pos: [0, 1.6, -20], groesse: [0.5, 0.12, 0.5], mat: farbe(0xd4a62a, { metalness: 0.5, roughness: 0.4 }), material: 'holz' }); b.block({ pos: [0, 0.77, -20], groesse: [0.14, 1.54, 0.14], mat: holz, material: 'holz' });
+    this.sockel = b.block({ pos: [1.4, 1.6, -20], groesse: [0.5, 0.12, 0.5], mat: farbe(0xd4a62a, { metalness: 0.5, roughness: 0.4 }), material: 'holz' }); b.block({ pos: [1.4, 0.77, -20], groesse: [0.14, 1.54, 0.14], mat: holz, material: 'holz' });
   }
   start() { this._naechster(); }
   _aufbau(art) {
@@ -49,12 +49,12 @@ export class Spiel {
     this.scheiben.push(s);
   }
   _teller() {
-    const li = Math.random() < 0.5, g = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.15, 0.06, 20), farbe(0xff7a2c, { emissive: 0x401400 }));
-    const k = this.r.bau.anmelden(g, { halb: [0.2, 0.06, 0.2], pos: [li ? -9 : 9, 1.2, zuf(-15, -12)], masse: 0.4, material: 'scheibe', leben: 1, wertArt: 'teller', schlaf: false, gruppe: 7, schwere: 0.62 }); k.v.set((li ? 1 : -1) * zuf(6, 8.5), zuf(8.5, 10), zuf(-0.6, 0.6)); k.w.set(0, 9, 0);
+    const li = Math.random() < 0.5, g = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.24, 0.09, 24), farbe(0xff7a2c, { emissive: 0x401400 }));
+    const k = this.r.bau.anmelden(g, { halb: [0.31, 0.12, 0.31], pos: [li ? -9 : 9, 1.2, zuf(-15, -12)], masse: 0.4, material: 'scheibe', leben: 1, wertArt: 'teller', schlaf: false, gruppe: 7, schwere: 0.62 }); k.v.set((li ? 1 : -1) * zuf(6, 8.5), zuf(8.5, 10), zuf(-0.6, 0.6)); k.w.set(0, 9, 0);
     k.beiTreffer = (h) => { ton('glas'); return this._punkt(k, 1, h.punkt); }; k.frei = true; this.ziele.push(k); ton('wurf'); this.r.spaeter(2.6, () => { if (!k.weg) this.r.entfernen(k); });
   }
   _gold() {
-    const k = this.r.bau.dose({ pos: [0, 1.79, -20], f: 0xffc21f, wertArt: 'gold', frei: true }); k.netz.scale.setScalar(1.35); k.halb = k.halb.map((x) => x * 1.35); k.erneuern(); k.beiTreffer = (h) => { ton('gold'); this.r.hud.meldung('Goldene Dose!', 'gold', 0.9); return this._punkt(k, 1, h.punkt, 'gold'); };
+    const k = this.r.bau.dose({ pos: [1.4, 1.83, -20], f: 0xffc21f, wertArt: 'gold', frei: true }); k.netz.scale.setScalar(1.35); k.halb = k.halb.map((x) => x * 1.35); k.erneuern(); k.beiTreffer = (h) => { ton('gold'); this.r.hud.meldung('Goldene Dose!', 'gold', 0.9); return this._punkt(k, 1, h.punkt, 'gold'); };
     this.ziele.push(k); this.r.hud.meldung('Goldene Dose ganz hinten!', 'gold', 1); this.r.spaeter(4.5, () => { if (!k.gezaehlt) this.r.entfernen(k); });
   }
   faktor() { return Math.min(Z.serieMax, 1 + Math.floor(this.serie / Z.serieSchritt) * Z.serieFaktor); }
