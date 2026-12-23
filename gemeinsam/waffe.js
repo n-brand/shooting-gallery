@@ -4,9 +4,11 @@ import { WAFFEN, STUFEN } from './balance.js';
 import { eigene, wirkung } from './speicher.js';
 import { waffenModell } from './modelle.js';
 import { bild } from './effekte.js';
-import { ton } from './ton.js';
+import { ton, toene } from './ton.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), sanft = (von, zu, k, dt) => von + (zu - von) * (1 - Math.exp(-k * dt));
+
+const tonName = (teil, typ, sonst) => (toene.includes(`${teil}_${typ}`) ? `${teil}_${typ}` : sonst);
 
 export class Waffen {
   constructor(r) {
@@ -93,7 +95,7 @@ export class Waffen {
     if (!w) return;
     if (this.laden > 0) {
       this.laden -= dt; const t = 1 - this.laden / this.ladeDauer;
-      if (this.phase === 0 && t > 0.15) { ton('magRaus'); this.phase = 1; } if (this.phase === 1 && t > 0.62) { ton('magRein'); this.phase = 2; } if (this.phase === 2 && t > 0.85) { ton('schlitten'); this.schieber = 1; this.phase = 3; }
+      if (this.phase === 0 && t > 0.15) { ton(tonName('raus', w.typ, 'magRaus')); this.phase = 1; } if (this.phase === 1 && t > 0.62) { ton(tonName('rein', w.typ, 'magRein')); this.phase = 2; } if (this.phase === 2 && t > 0.85) { ton(tonName('fertig', w.typ, 'schlitten')); this.schieber = 1; this.phase = 3; }
       if (this.laden <= 0) { w.mag = w.voll; this.laden = 0; r.hud.waffen(this); }
     }
     this.kick = sanft(this.kick, 0, 13, dt); this.schieber = sanft(this.schieber, 0, w.typ === 'pistole' ? 24 : 7, dt); this.ziehen = sanft(this.ziehen, 0, 11, dt);

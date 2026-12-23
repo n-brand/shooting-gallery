@@ -48,7 +48,7 @@ export class Spiel {
     tank.beiBruch = () => { const p = tank.pos.clone(); p.z -= 0.6; p.x += 0.9; this.r.explosion(p, 5.5, 190, 11); this.rumpf[0].netz.material = farbe(0x14110f); }; tank.beiTreffer = () => true;
   }
   _abreissen(k, masse, h) {
-    k.ab = true; k.setzeMasse(masse); k.erneuern(); k.wecken(); k.gruppe = 5; ton('krach'); this.r.effekte.splitter(k.pos, 'metall', 12, 5, null, 0.05);
+    k.ab = true; k.setzeMasse(masse); k.erneuern(); k.wecken(); k.gruppe = 5; ton('bruch_metall'); this.r.effekte.splitter(k.pos, 'metall', 12, 5, null, 0.05);
     k.stoss(k.pos.clone().add(new THREE.Vector3(Math.random() * 0.3 - 0.15, 0.1, Math.random() * 0.3 - 0.15)), new THREE.Vector3((Math.random() - 0.5) * 3, 3.5, h.art === 'explosion' ? 0 : 2.5).multiplyScalar(masse));
   }
 

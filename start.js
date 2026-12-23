@@ -6,6 +6,7 @@ import * as S from './gemeinsam/speicher.js';
 import { el, geld, bewertung, verbesserungen, einstellungen } from './gemeinsam/anzeige.js';
 import { waffenModell } from './gemeinsam/modelle.js';
 import { ton, tonUmschalten, stufenTon } from './gemeinsam/ton.js';
+import './gemeinsam/musik.js';
 import { SPIELE, ladeInfo } from './spiele/liste.js';
 
 const id = (n) => document.getElementById(n);
@@ -97,12 +98,12 @@ function sicher(knopf, fragen, fn) { if (!fragen || knopf.dataset.sicher) return
 let ladenStufe = 0;
 function laden() {
   id('direkt').replaceChildren(el('div', { klasse: 'reiter' }, ...STUFEN.map((s, i) => el('button', { type: 'button', stil: `--f:${s.farbe}`, 'aria-pressed': String(i === ladenStufe), onclick: () => { ladenStufe = i; ton('klick'); laden(); } }, s.name))),
-    el('div', { klasse: 'raster' }, ...TYPEN.map((t) => { const p = direktpreis(t, ladenStufe), s = STUFEN[ladenStufe]; return el('article', { klasse: 'waffe', stil: `--f:${s.farbe}` }, el('img', { src: waffenBild({ typ: t, stufe: ladenStufe, zustand: 1 }), alt: '' }), el('b', {}, WAFFEN[t].name), el('span', { klasse: 'stufe' }, s.name), el('small', {}, `+${Math.round(s.verdienst * 100)} % Geld${s.ruhe ? `, −${Math.round(s.ruhe * 100)} % Rückstoss` : ''}`), el('div', {}, el('button', { type: 'button', disabled: S.stand.geld < p, onclick: () => { if (S.direktKaufen(t, ladenStufe)) { ton('geld'); alles(); } } }, `Kaufen ${geld(p)}`))); })));
+    el('div', { klasse: 'raster' }, ...TYPEN.map((t) => { const p = direktpreis(t, ladenStufe), s = STUFEN[ladenStufe]; return el('article', { klasse: 'waffe', stil: `--f:${s.farbe}` }, el('img', { src: waffenBild({ typ: t, stufe: ladenStufe, zustand: 1 }), alt: '' }), el('b', {}, WAFFEN[t].name), el('span', { klasse: 'stufe' }, s.name), el('small', {}, `+${Math.round(s.verdienst * 100)} % Geld${s.ruhe ? `, −${Math.round(s.ruhe * 100)} % Rückstoss` : ''}`), el('div', {}, el('button', { type: 'button', disabled: S.stand.geld < p, onclick: () => { if (S.direktKaufen(t, ladenStufe)) { ton('kauf'); alles(); } } }, `Kaufen ${geld(p)}`))); })));
 }
 const ausbau = verbesserungen(() => alles()); id('ausbau').append(ausbau);
-function alles(mitInventar = true) { id('geld').textContent = geld(S.stand.geld); id('ton').textContent = S.stand.stumm || S.stand.ton <= 0 ? 'Ton aus' : 'Ton an'; kistenInfo(); if (mitInventar) inventar(); laden(); ausbau.neu(); }
+function alles(mitInventar = true) { id('geld').textContent = geld(S.stand.geld); id('ton').textContent = S.stand.stumm ? 'Ton aus' : 'Ton an'; kistenInfo(); if (mitInventar) inventar(); laden(); ausbau.neu(); }
 id('einstellungen').append(einstellungen()); document.addEventListener('tonwechsel', () => alles(false));
-id('ton').addEventListener('click', () => { tonUmschalten(); alles(); });
+id('ton').addEventListener('click', () => tonUmschalten());
 id('reset').addEventListener('click', (e) => { const k = e.currentTarget; if (!k.dataset.sicher) { k.dataset.sicher = 1; k.textContent = 'Wirklich alles löschen?'; setTimeout(() => { delete k.dataset.sicher; k.textContent = 'Spielstand löschen'; }, 3000); return; } S.zuruecksetzen(); spiele(); alles(); });
 addEventListener('pageshow', (e) => { if (e.persisted) { S.neuLaden(); spiele(); alles(); } });
 spiele(); alles();

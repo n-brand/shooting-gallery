@@ -7,6 +7,7 @@ import { Waffen } from './waffe.js';
 import { Spieler } from './spieler.js';
 import { Hud } from './hud.js';
 import { ton, tonUmschalten } from './ton.js';
+import './musik.js';
 import { MAUS_GRUND } from './balance.js';
 import { stand, verdienen, bestwert, bewerten, verdienstFaktor } from './speicher.js';
 import { el, geld, sterne, bewertung, einstellungen } from './anzeige.js';
@@ -110,7 +111,7 @@ class Rahmen {
     if (k.fass) { this.spaeter(h?.art === 'explosion' ? 0.12 : 0.02, () => { const x = k.explosion; this.explosion(p, x.radius, x.schaden, x.wucht, x.kraft); }); k.beiBruch?.(h); return; }
     if (k.material === 'glas') { ton('glas'); this.effekte.splitter(p, k.netz?.material?.color?.getHex?.() ?? 'glas', 22, 4.5, h?.richtung, 0.045); }
     else if (k.bruch) {
-      const [a, b, c] = k.bruch, g = k.halb.map((x, i) => (x * 2) / k.bruch[i]), m = k.masse / (a * b * c); ton('krach'); this.effekte.splitter(p, k.material, 14, 4, null, 0.06);
+      const [a, b, c] = k.bruch, g = k.halb.map((x, i) => (x * 2) / k.bruch[i]), m = k.masse / (a * b * c); ton(`bruch_${k.material}`); this.effekte.splitter(p, k.material, 14, 4, null, 0.06);
       for (let i = 0; i < a; i++) for (let j = 0; j < b; j++) for (let l = 0; l < c; l++) {
         const o = V((i + 0.5) * g[0] - k.halb[0], (j + 0.5) * g[1] - k.halb[1], (l + 0.5) * g[2] - k.halb[2]).applyQuaternion(k.quat), q = p.clone().add(o);
         const s = this.bau.block({ pos: q.toArray(), groesse: g.map((x) => x * 0.96), dreh: k.quat.clone(), mat: k.netz.material, masse: m, material: k.material, schlaf: false, truemmer: true });

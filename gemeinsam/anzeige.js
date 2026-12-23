@@ -1,7 +1,7 @@
 // Kleine Helfer für die Bedienoberfläche
 import { VERBESSERUNGEN, WAFFEN } from './balance.js';
 import { stand, verbesserung, verbessern, einstellen } from './speicher.js';
-import { ton } from './ton.js';
+import { ton, tonUmschalten, lauscher } from './ton.js';
 
 export const el = (tag, attr = {}, ...kinder) => {
   const e = document.createElement(tag);
@@ -24,7 +24,7 @@ export function verbesserungen(beiKauf, ids = Object.keys(VERBESSERUNGEN)) {
   const g = el('div', { klasse: 'verbesserungen' });
   const malen = () => g.replaceChildren(...ids.map((id) => {
     const v = VERBESSERUNGEN[id], s = verbesserung(id), preis = v.preise[s], voll = preis === undefined;
-    return el('button', { type: 'button', klasse: 'ware', disabled: voll || stand.geld < preis, onclick: () => { if (verbessern(id)) { ton('geld'); malen(); beiKauf?.(id); } } },
+    return el('button', { type: 'button', klasse: 'ware', disabled: voll || stand.geld < preis, onclick: () => { if (verbessern(id)) { ton('kauf'); malen(); beiKauf?.(id); } } },
       el('b', {}, v.name), el('small', {}, v.text), el('span', { klasse: 'punkte' }, '●'.repeat(s) + '○'.repeat(v.preise.length - s)), el('span', { klasse: 'preis' }, voll ? 'fertig' : geld(preis)));
   }));
   malen(); g.neu = malen; return g;
@@ -35,7 +35,8 @@ export function einstellungen() {
   const regler = (name, text, min, max) => {
     const w = el('output', {}, `${Math.round(stand[name] * 100)} %`);
     return el('label', { klasse: 'regler' }, el('span', {}, text), el('input', { type: 'range', min, max, step: 0.05, value: stand[name],
-      oninput: (e) => { einstellen(name, +e.target.value); w.textContent = `${Math.round(stand[name] * 100)} %`; }, onchange: () => { if (name === 'ton') { if (stand.stumm) einstellen('stumm', false); ton('pistole'); document.dispatchEvent(new Event('tonwechsel')); } } }), w);
+      oninput: (e) => { einstellen(name, +e.target.value); if (name === 'musik') lauscher.wechsel?.(); w.textContent = `${Math.round(stand[name] * 100)} %`; }, onchange: () => { if (name === 'ton' || name === 'musik') { if (stand.stumm) tonUmschalten(); if (name === 'ton') ton('pistole'); } } }), w);
   };
-  return el('div', { klasse: 'einstellungen' }, regler('ton', 'Lautstärke', 0, 1), regler('maus', 'Mausgeschwindigkeit', 0.1, 3), regler('mausZielen', 'Maus beim Zielen', 0.1, 2));
+  const stumm = el('button', { type: 'button', onclick: () => tonUmschalten() }), malen = () => { stumm.textContent = stand.stumm ? 'Stumm: Ton einschalten' : 'Alles stumm schalten'; stumm.setAttribute('aria-pressed', String(stand.stumm)); }; malen(); document.addEventListener('tonwechsel', malen);
+  return el('div', { klasse: 'einstellungen' }, el('div', {}, stumm), regler('ton', 'Effekte', 0, 1), regler('musik', 'Musik', 0, 1), regler('maus', 'Mausgeschwindigkeit', 0.1, 3), regler('mausZielen', 'Maus beim Zielen', 0.1, 2));
 }
