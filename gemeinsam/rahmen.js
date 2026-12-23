@@ -7,8 +7,9 @@ import { Waffen } from './waffe.js';
 import { Spieler } from './spieler.js';
 import { Hud } from './hud.js';
 import { ton, tonUmschalten } from './ton.js';
-import { stand, verdienen, bestwert, bewerten, einstellen, verdienstFaktor } from './speicher.js';
-import { el, geld, sterne, bewertung } from './anzeige.js';
+import { MAUS_GRUND } from './balance.js';
+import { stand, verdienen, bestwert, bewerten, verdienstFaktor } from './speicher.js';
+import { el, geld, sterne, bewertung, einstellungen } from './anzeige.js';
 import { SPIELE, ladeInfo, ladeSpiel } from '../spiele/liste.js';
 
 const id = (n) => document.getElementById(n), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), BLICK = 70;
@@ -51,7 +52,7 @@ class Rahmen {
     addEventListener('wheel', (e) => { if (this.zustand === 'laeuft') this.waffen.wechseln(Math.sign(e.deltaY)); }, { passive: true });
     addEventListener('mousemove', (e) => {
       if (this.zustand !== 'laeuft' || (!document.pointerLockElement && !this.ohneFang)) return;
-      const x = Math.max(-250, Math.min(250, e.movementX || 0)), y = Math.max(-250, Math.min(250, e.movementY || 0)), z = 1 + ((this.waffen.akt?.werte.zoom ?? 1) - 1) * this.waffen.zielGrad, k = (0.0021 * stand.maus) / z;
+      const x = Math.max(-250, Math.min(250, e.movementX || 0)), y = Math.max(-250, Math.min(250, e.movementY || 0)), z = 1 + ((this.waffen.akt?.werte.zoom ?? 1) - 1) * this.waffen.zielGrad, g = this.waffen.zielGrad, k = (MAUS_GRUND * stand.maus * (1 + (stand.mausZielen - 1) * g)) / z;
       this.spieler.gier -= x * k; this.spieler.neigung = Math.max(-1.5, Math.min(1.5, this.spieler.neigung - y * k)); this.maus.dx += x; this.maus.dy += y;
     });
     document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && this.zustand === 'laeuft' && !this.ohneFang) this.pause(); });
@@ -68,13 +69,13 @@ class Rahmen {
   startTafel() {
     this.zustand = 'start';
     this.tafel(el('h1', {}, this.info.name), el('p', {}, this.info.erklaerung), el('ul', { klasse: 'steuerung' }, ...this.info.steuerung.map(([t, x]) => el('li', {}, el('kbd', {}, t), x))),
-      el('button', { type: 'button', klasse: 'haupt', onclick: () => this.weiter() }, 'Start'), el('a', { klasse: 'knopf', href: './' }, 'Zur Startseite'), this._mausRegler());
+      el('button', { type: 'button', klasse: 'haupt', onclick: () => this.weiter() }, 'Start'), el('a', { klasse: 'knopf', href: './' }, 'Zur Startseite'), einstellungen());
   }
   _mausRegler() { return el('label', { klasse: 'regler' }, 'Mausgeschwindigkeit', el('input', { type: 'range', min: 0.3, max: 2.5, step: 0.1, value: stand.maus, oninput: (e) => einstellen('maus', +e.target.value) })); }
   weiter() { const erst = this.zustand === 'start'; id('tafel').hidden = true; id('hud').classList.remove('ruhig'); this.zustand = 'laeuft'; this._fangen(); ton('klick'); if (erst) this.spiel.start?.(); this.hud.waffen(this.waffen); }
   pause() {
     if (this.zustand !== 'laeuft') return; this.zustand = 'pause'; this._loslassen();
-    this.tafel(el('h1', {}, 'Pause'), el('p', {}, 'Dein Geld ist gespeichert.'), el('button', { type: 'button', klasse: 'haupt', onclick: () => this.weiter() }, 'Weiter'), el('button', { type: 'button', onclick: () => this.neuStart() }, 'Neu starten'), el('a', { klasse: 'knopf', href: './' }, 'Zur Startseite'), this._mausRegler());
+    this.tafel(el('h1', {}, 'Pause'), el('p', {}, 'Dein Geld ist gespeichert.'), el('button', { type: 'button', klasse: 'haupt', onclick: () => this.weiter() }, 'Weiter'), el('button', { type: 'button', onclick: () => this.neuStart() }, 'Neu starten'), el('a', { klasse: 'knopf', href: './' }, 'Zur Startseite'), einstellungen());
   }
   // Menü mitten im Spiel (Laden, Werkbank). fn(schliessen) liefert den Inhalt.
   menue(...inhalt) { this.zustand = 'menue'; this._loslassen(); return this.tafel(...inhalt); }
@@ -99,13 +100,13 @@ class Rahmen {
     let e = k.beiTreffer?.(h) ?? false; if (e === 'halt') return true;
     if (k.im) k.stoss(h.punkt, h.richtung.clone().multiplyScalar(h.stoss));
     if (h.art === 'kugel') ton(k.material ?? 'stein');
-    if (k.leben !== undefined && !k.weg) { k.leben -= h.schaden; if (k.leben <= 0) { this.zerbrechen(k, h); e = 'weg'; } }
+    if (k.leben !== undefined && !k.weg && !(h.art === 'explosion' && h.schaden < (k.schutz ?? 0))) { /* schutz: schwache Explosionen lassen Fässer stehen */  k.leben -= h.schaden; if (k.leben <= 0) { this.zerbrechen(k, h); e = 'weg'; } }
     return e;
   }
   entfernen(k) { this.welt.weg(k); if (k.netz) this.szene.remove(k.netz); }
   zerbrechen(k, h = null) {
     if (k.weg) return; const p = k.pos.clone(); this.entfernen(k);
-    if (k.fass) { this.spaeter(h?.art === 'explosion' ? 0.12 : 0.02, () => { const x = k.explosion; this.explosion(p, x.radius, x.schaden, x.wucht); }); k.beiBruch?.(h); return; }
+    if (k.fass) { this.spaeter(h?.art === 'explosion' ? 0.12 : 0.02, () => { const x = k.explosion; this.explosion(p, x.radius, x.schaden, x.wucht, x.kraft); }); k.beiBruch?.(h); return; }
     if (k.material === 'glas') { ton('glas'); this.effekte.splitter(p, k.netz?.material?.color?.getHex?.() ?? 'glas', 22, 4.5, h?.richtung, 0.045); }
     else if (k.bruch) {
       const [a, b, c] = k.bruch, g = k.halb.map((x, i) => (x * 2) / k.bruch[i]), m = k.masse / (a * b * c); ton('krach'); this.effekte.splitter(p, k.material, 14, 4, null, 0.06);
@@ -118,12 +119,12 @@ class Rahmen {
     k.beiBruch?.(h);
   }
   schrumpfen(k) { if (!k.weg) { k.schrumpft = 1; } }
-  explosion(p, radius, schaden, wucht) {
+  explosion(p, radius, schaden, wucht, kraft = 14) { // kraft: bis zu dieser Masse fliegt alles gleich schnell, Schwereres langsamer
     this.effekte.explosion(p, radius); ton('explosion'); let n = 0;
     for (const { koerper: k, abstand } of this.welt.imUmkreis(p, radius)) {
       const f = 1 - (abstand / radius) ** 1.5, d = k.pos.clone().sub(p); if (d.lengthSq() < 0.01) d.set(0, 1, 0); d.normalize(); d.y += 0.35; d.normalize();
       const q = k.im ? k.pos.clone().addScaledVector(d, -Math.min(...k.halb) * 0.8).add(V((Math.random() - 0.5) * 0.15, (Math.random() - 0.5) * 0.15, (Math.random() - 0.5) * 0.15)) : p;
-      if (this.treffe(k, { punkt: q, richtung: d, normale: d, schaden: schaden * f, stoss: wucht * f * Math.min(k.masse, 6 + k.masse * 0.6), art: 'explosion' })) n++;
+      if (this.treffe(k, { punkt: q, richtung: d, normale: d, schaden: schaden * f, stoss: wucht * f * Math.min(k.masse, kraft), art: 'explosion' })) n++;
     }
     this.spiel.beiExplosion?.(p); return n;
   }

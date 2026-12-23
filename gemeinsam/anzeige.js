@@ -1,6 +1,6 @@
 // Kleine Helfer für die Bedienoberfläche
 import { VERBESSERUNGEN, WAFFEN } from './balance.js';
-import { stand, verbesserung, verbessern } from './speicher.js';
+import { stand, verbesserung, verbessern, einstellen } from './speicher.js';
 import { ton } from './ton.js';
 
 export const el = (tag, attr = {}, ...kinder) => {
@@ -28,4 +28,14 @@ export function verbesserungen(beiKauf, ids = Object.keys(VERBESSERUNGEN)) {
       el('b', {}, v.name), el('small', {}, v.text), el('span', { klasse: 'punkte' }, '●'.repeat(s) + '○'.repeat(v.preise.length - s)), el('span', { klasse: 'preis' }, voll ? 'fertig' : geld(preis)));
   }));
   malen(); g.neu = malen; return g;
+}
+
+// Regler für Ton und Maus: Startseite, Startkarte und Pause. Wird sofort im Browser gespeichert.
+export function einstellungen() {
+  const regler = (name, text, min, max) => {
+    const w = el('output', {}, `${Math.round(stand[name] * 100)} %`);
+    return el('label', { klasse: 'regler' }, el('span', {}, text), el('input', { type: 'range', min, max, step: 0.05, value: stand[name],
+      oninput: (e) => { einstellen(name, +e.target.value); w.textContent = `${Math.round(stand[name] * 100)} %`; }, onchange: () => { if (name === 'ton') { if (stand.stumm) einstellen('stumm', false); ton('pistole'); document.dispatchEvent(new Event('tonwechsel')); } } }), w);
+  };
+  return el('div', { klasse: 'einstellungen' }, regler('ton', 'Lautstärke', 0, 1), regler('maus', 'Mausgeschwindigkeit', 0.1, 3), regler('mausZielen', 'Maus beim Zielen', 0.1, 2));
 }

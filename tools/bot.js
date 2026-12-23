@@ -1,5 +1,5 @@
 // Testhilfe für den Browser (spiel.html?spiel=...&test): zielt und schiesst über die normale Eingabe, rechnet schneller als Echtzeit.
-// Einbinden in der Konsole: const b = await import('/test/bot.js')
+// Einbinden in der Konsole: const b = await import('/tools/bot.js')
 export const r = window.r;
 export function anhalten() { r.haltAn = true; }
 export function laufen(s, je = null) { const n = Math.round(s * 60); for (let i = 0; i < n; i++) { je?.(i / 60); r.schritt(1 / 60); } r.bild(0); }

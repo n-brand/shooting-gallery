@@ -2,10 +2,11 @@
 import { START_GELD, WAFFEN, STUFEN, VERBESSERUNGEN, KISTE } from './balance.js';
 import { ziehen, wert, direktpreis } from './kisten.js';
 
-const SCHLUESSEL = 'waffen-browsergame';
+// Mit &test in der Adresse ein eigener Speicher, damit Prüfungen den echten Spielstand nicht anfassen
+const SCHLUESSEL = 'waffen-browsergame' + (new URLSearchParams(globalThis.location?.search ?? '').has('test') ? '-test' : '');
 const neu = () => ({
   geld: START_GELD, waffen: [{ id: 1, typ: 'pistole', stufe: 0, zustand: 0.7 }], naechsteId: 2, gewaehlt: { pistole: 1 },
-  verbesserungen: {}, kistenZaehler: 0, kistenGesamt: 0, best: {}, spass: {}, gespielt: {}, ton: 0.6, maus: 1,
+  verbesserungen: {}, kistenZaehler: 0, kistenGesamt: 0, best: {}, spass: {}, gespielt: {}, ton: 0.6, stumm: false, maus: 1, mausZielen: 0.8,
 });
 
 function laden() {
@@ -26,7 +27,8 @@ export function sichern() {
   try { localStorage.setItem(SCHLUESSEL, JSON.stringify(stand)); } catch { /* siehe oben */ }
 }
 export function neuLaden() { stand = laden(); }
-export function zuruecksetzen() { stand = neu(); sichern(); }
+// Einstellungen bleiben beim Löschen des Spielstands erhalten
+export function zuruecksetzen() { const { ton, stumm, maus, mausZielen } = stand; stand = { ...neu(), ton, stumm, maus, mausZielen }; sichern(); }
 
 export function verdienen(betrag) { stand.geld += Math.max(0, Math.round(betrag)); sichern(); }
 export function bezahlen(betrag) {

@@ -65,7 +65,7 @@ export class Effekte {
     this.ruetteln(Math.min(0.09, 0.9 / Math.max(4, this.kamera.position.distanceTo(p))));
   }
   ruetteln(s) { this.beben = Math.max(this.beben, s); }
-  blitzLicht(p) { this.licht.position.copy(p); this.licht.intensity = Math.max(this.licht.intensity, 14); }
+  blitzLicht(p) { this.licht.position.copy(p); this.licht.intensity = Math.max(this.licht.intensity, 4); }
   zahl(p, text, art = '') {
     const v = p.clone().project(this.kamera); if (v.z > 1 || !this.zahlen) return;
     const e = document.createElement('div'); e.className = `zahl ${art}`; e.textContent = text;

@@ -3,7 +3,7 @@ import { stand, einstellen } from './speicher.js';
 let A = null, aus = null, rausch = null;
 
 function bereit() {
-  if (stand.ton <= 0) return false;
+  if (stand.stumm || stand.ton <= 0) return false;
   try {
     if (!A) {
       A = new AudioContext(); aus = A.createDynamicsCompressor(); aus.threshold.value = -14; aus.ratio.value = 5;
@@ -56,4 +56,4 @@ export function ton(name, ...args) { try { if (TOENE[name] && bereit()) TOENE[na
 // Aufsteigender Ton je Treffer einer Serie
 export function serienTon(n) { if (bereit()) { const f = 520 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24][Math.min(10, n)] / 12); klang(0.16, 0.14, f, f, { form: 'triangle' }); klang(0.07, 0.18, f * 2); } }
 export function stufenTon(stufe) { if (bereit()) for (let i = 0; i <= stufe + 1; i++) klang(0.22, 0.5, 392 * 2 ** ([0, 4, 7, 12, 16, 19][i] / 12), undefined, { form: 'triangle', nach: i * 0.09 }); }
-export function tonUmschalten() { einstellen('ton', stand.ton > 0 ? 0 : 0.6); if (stand.ton > 0) ton('klick'); return stand.ton > 0; }
+export function tonUmschalten() { einstellen('stumm', !stand.stumm); ton('klick'); return !stand.stumm; }
