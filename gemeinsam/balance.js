@@ -82,9 +82,26 @@ export const ZERSTOERUNG = {
 };
 
 export const WERKSTATT = {
-  testZeit: 25,
-  bonusAlleScheiben: 30,
-  jeScheibe: 6,
+  auftraege: 3,           // Aufträge je Runde
+  testZeit: 20,
+  scheiben: 6,
+  jeScheibe: 5,           // Lohn je getroffene Testscheibe
+  jeWunsch: 30,           // Lohn je erfüllter Wunsch
+  allesErfuellt: 25,      // Zuschlag, wenn alle Wünsche und das Budget passen
+  // Grundwerte der leeren Waffe. genau/ruhig/leise: 0 bis 10, gewicht in kg
+  grund: { genau: 3, ruhig: 3, leise: 2, gewicht: 0.9, schuss: 0 },
+  teile: {
+    lauf: { name: 'Lauf', wahl: {
+      kurz: { name: 'Kurz', kosten: 15, gewicht: 0.3 }, mittel: { name: 'Mittel', kosten: 25, genau: 2, ruhig: 1, gewicht: 0.6 }, lang: { name: 'Lang', kosten: 45, genau: 4, ruhig: 2, gewicht: 1.2 } } },
+    magazin: { name: 'Magazin', wahl: {
+      klein: { name: 'Klein', kosten: 5, schuss: 6, gewicht: 0.1 }, mittel: { name: 'Mittel', kosten: 15, schuss: 14, gewicht: 0.3 }, gross: { name: 'Gross', kosten: 30, schuss: 28, ruhig: 1, gewicht: 0.8 } } },
+    schaft: { name: 'Schaft', wahl: {
+      ohne: { name: 'Ohne', kosten: 0 }, holz: { name: 'Holz', kosten: 20, genau: 1, ruhig: 3, gewicht: 0.9 }, leicht: { name: 'Leicht', kosten: 40, genau: 1, ruhig: 2, gewicht: 0.3 } } },
+    visier: { name: 'Visier', wahl: {
+      offen: { name: 'Offen', kosten: 5 }, punkt: { name: 'Leuchtpunkt', kosten: 20, genau: 1, gewicht: 0.1 }, fernrohr: { name: 'Fernrohr', kosten: 45, genau: 2, gewicht: 0.4 } } },
+    muendung: { name: 'Mündung', wahl: {
+      ohne: { name: 'Ohne', kosten: 0 }, bremse: { name: 'Bremse', kosten: 20, ruhig: 2, leise: -1, gewicht: 0.2 }, daempfer: { name: 'Dämpfer', kosten: 35, leise: 6, gewicht: 0.4 } } },
+  },
 };
 
 export const TRICKSCHUSS = {

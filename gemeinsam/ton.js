@@ -30,6 +30,7 @@ function klang(v, dauer, f1, f2 = f1, { form = 'sine', nach = 0 } = {}) {
 
 const TOENE = {
   pistole() { rauschen(0.9, 0.05, 9000, 3000, { art: 'highpass' }); rauschen(1.1, 0.2, 3600, 200); klang(0.9, 0.14, 190, 48); rauschen(0.12, 0.5, 900, 150, { nach: 0.05 }); },
+  gedaempft() { rauschen(0.5, 0.09, 1500, 300); klang(0.3, 0.06, 160, 70); rauschen(0.2, 0.04, 3000, 2000, { art: 'bandpass', q: 4, nach: 0.05 }); },
   schrotflinte() { rauschen(1, 0.06, 7000, 2000, { art: 'highpass' }); rauschen(1.6, 0.38, 2400, 90); klang(1.3, 0.24, 130, 34); rauschen(0.25, 0.8, 700, 100, { nach: 0.08 }); rauschen(0.35, 0.05, 2600, 1800, { art: 'bandpass', q: 3, nach: 0.32 }); rauschen(0.4, 0.05, 1900, 2600, { art: 'bandpass', q: 3, nach: 0.45 }); },
   scharfschuetzengewehr() { rauschen(1.3, 0.05, 6000, 4000, { art: 'highpass' }); rauschen(1.6, 0.45, 4200, 120); klang(1.2, 0.26, 160, 30); rauschen(0.35, 1.5, 1100, 120, { nach: 0.1 }); rauschen(0.3, 0.05, 3200, 2400, { art: 'bandpass', q: 5, nach: 0.42 }); rauschen(0.3, 0.05, 2200, 3200, { art: 'bandpass', q: 5, nach: 0.6 }); },
   granatwerfer() { klang(1.4, 0.2, 240, 55); rauschen(0.7, 0.16, 900, 150); rauschen(0.3, 0.05, 1500, 1200, { art: 'bandpass', q: 4, nach: 0.35 }); },

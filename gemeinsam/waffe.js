@@ -24,7 +24,7 @@ export class Waffen {
     this.liste.forEach((w) => this.szene.remove(w.modell));
     this.liste = typen.map((t) => (typeof t === 'string' ? this._bauen(t) : { ...t, name: t.werte.name, voll: t.werte.magazin, mag: t.werte.magazin, ruhe: 1, tempo: 1 }));
     this.liste.forEach((w) => { w.modell.visible = false; this.szene.add(w.modell); }); this.akt = null;
-    this.nehmen(this.liste.findIndex((w) => w.typ === start));
+    this.nehmen(this.liste.findIndex((w) => w.typ === (start?.typ ?? start)));
   }
   _bauen(typ) {
     const e = eigene(typ), werte = WAFFEN[typ], voll = Math.round(werte.magazin * (1 + wirkung('magazin')));
@@ -104,7 +104,7 @@ export class Waffen {
     P.z += this.kick * 0.055 * stark; w.modell.rotation.set(this.kick * 0.16 * stark * (1 - z * 0.6) - lt * 0.55 - this.ziehen * 0.7, this.schwung.x * 1.4, lt * 0.5 + this.schwung.x * 1.5);
     u.schieber.position.z = this._ruhe(u, 'z') + this.schieber * u.hub; if (u.dreh) u.schieber.rotation.z = sanft(u.schieber.rotation.z, this.dreh, 14, dt);
     this.blitzZeit = (this.blitzZeit ?? 0) - dt; this.blitz.visible = this.blitzZeit > 0 && !w.werte.leise;
-    if (this.blitz.visible) { w.modell.updateMatrixWorld(true); this.blitz.position.copy(w.modell.localToWorld(u.muendung.clone())); this.blitz.scale.setScalar(0.16 + stark * 0.13); this.blitz.material.rotation = Math.random() * 6; }
+    if (this.blitz.visible) { w.modell.updateMatrixWorld(true); this.blitz.position.copy(w.modell.localToWorld(u.muendung.clone())); this.blitz.scale.setScalar(0.1 + stark * 0.08); this.blitz.material.rotation = Math.random() * 6; }
     this.huelsen = this.huelsen.filter((h) => { h.t += dt; h.v.y -= 6 * dt; h.o.position.addScaledVector(h.v, dt); h.o.rotation.x += dt * 22; h.o.rotation.z += dt * 15; if (h.t > 0.8) { this.szene.remove(h.o); return false; } return true; });
     w.modell.visible = !(w.werte.fernrohr && z > 0.75);
   }

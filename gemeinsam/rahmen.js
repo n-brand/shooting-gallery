@@ -27,7 +27,7 @@ class Rahmen {
   aufbauen() {
     this.szene?.traverse((o) => { o.geometry?.dispose?.(); });
     this.szene = new THREE.Scene(); this.welt = new Welt(); this.effekte = new Effekte(this.szene, this.kamera); this.bau = new Bau(this); this.spieler = new Spieler(this); this.waffen = new Waffen(this);
-    this.zeit = 0; this.warte = []; this.verdient = 0; this.darfSchiessen = null; this.ohneKreuz = false; this.zeitlupe = 1; id('zahlen').replaceChildren(); this.hud.alt = null; this.hud.hinweis('');
+    this.zeit = 0; this.warte = []; this.verdient = 0; this.darfSchiessen = null; this.handAus = false; this.ohneKreuz = false; this.zeitlupe = 1; id('zahlen').replaceChildren(); this.hud.alt = null; this.hud.hinweis('');
     for (const k of ['vor', 'zurueck', 'links', 'rechts', 'rennen', 'schiessen', 'zielen']) this.taste[k] = 0; this.taste.schiessenNeu = this.taste.sprungNeu = false;
     this.letzterKrach = 0; this.welt.beiAufprall = (a, b, s, c) => { if (this.zeit - this.letzterKrach < 0.045 || this.zeit < 0.5) return; this.letzterKrach = this.zeit; const k = a.im && (!b.im || a.masse < b.masse) ? a : b; ton(s > 6 && k.masse > 15 ? 'krach' : k.material ?? 'stein'); if (s > 4) this.effekte.splitter(V(c.x, c.y, c.z), k.material ?? 'stein', 3, 1.5, null, 0.03); a.beiAufprall?.(s, b); b.beiAufprall?.(s, a); };
     this.spiel = new this.modul.Spiel(this); this.hud.geld(); this.blickSetzen(); this.waffen.schritt(0);
@@ -65,7 +65,7 @@ class Rahmen {
   _loslassen() { this.taste.schiessen = this.taste.zielen = 0; if (document.pointerLockElement) document.exitPointerLock(); }
 
   // ---- Ablauf ----
-  tafel(...inhalt) { const t = id('tafel'); t.replaceChildren(el('div', { klasse: 'karte' }, ...inhalt)); t.hidden = false; id('hud').classList.add('ruhig'); t.querySelector('button.haupt')?.focus({ preventScroll: true }); return t; }
+  tafel(...inhalt) { const t = id('tafel'); t.replaceChildren(el('div', { klasse: 'karte' }, ...inhalt)); t.hidden = false; t.className = ''; id('hud').classList.add('ruhig'); t.querySelector('button.haupt')?.focus({ preventScroll: true }); return t; }
   startTafel() {
     this.zustand = 'start';
     this.tafel(el('h1', {}, this.info.name), el('p', {}, this.info.erklaerung), el('ul', { klasse: 'steuerung' }, ...this.info.steuerung.map(([t, x]) => el('li', {}, el('kbd', {}, t), x))),
@@ -135,7 +135,7 @@ class Rahmen {
     if (this.zustand !== 'pause') this.schritt(dt * this.zeitlupe);
     this.blickSetzen(); const k = this.kamera, b = this.effekte.beben; if (b > 0.001) { k.rotation.x += (Math.random() - 0.5) * b; k.rotation.y += (Math.random() - 0.5) * b; k.rotation.z = (Math.random() - 0.5) * b; }
     this.spiel.kamera?.(k, dt);
-    const w = this.waffen, zoom = 1 + ((w.akt?.werte.zoom ?? 1) - 1) * w.zielGrad, f = 2 * Math.atan(Math.tan((BLICK * Math.PI) / 360) / zoom) * (180 / Math.PI); if (Math.abs(k.fov - f) > 0.01) { k.fov = f; k.updateProjectionMatrix(); }
+    const w = this.waffen, zoom = 1 + ((w.akt?.werte.zoom ?? 1) - 1) * w.zielGrad, f = this.handAus ? k.fov : 2 * Math.atan(Math.tan((BLICK * Math.PI) / 360) / zoom) * (180 / Math.PI); if (Math.abs(k.fov - f) > 0.01) { k.fov = f; k.updateProjectionMatrix(); }
     this.hud.schritt(); this.renderer.clear(); this.renderer.render(this.szene, k); if (w.akt && !this.handAus) w.zeichnen(this.renderer, k.aspect);
     this.maus.dx = this.maus.dy = 0;
   }
