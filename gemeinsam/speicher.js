@@ -1,6 +1,7 @@
 // Spielstand im Browser: Geld, Waffen, Verbesserungen, Bestwerte
 import { START_GELD, WAFFEN, STUFEN, VERBESSERUNGEN, KISTE } from './balance.js';
 import { ziehen, wert, direktpreis } from './kisten.js';
+import { formenFuer, formVon } from './formen.js';
 
 // Mit &test in der Adresse ein eigener Speicher, damit Prüfungen den echten Spielstand nicht anfassen
 const SCHLUESSEL = 'waffen-browsergame' + (new URLSearchParams(globalThis.location?.search ?? '').has('test') ? '-test' : '');
@@ -17,6 +18,7 @@ function laden() {
   } catch { /* kein Speicher: Spiel läuft trotzdem, merkt sich aber nichts */ }
   if (!Array.isArray(s.waffen)) s.waffen = [];
   s.waffen = s.waffen.filter((w) => w && WAFFEN[w.typ] && STUFEN[w.stufe] && Number.isFinite(w.zustand));
+  for (const w of s.waffen) if ('form' in w && formVon(w) !== w.form) delete w.form; // unbekannte Ausführung: Grundform
   if (!Array.isArray(s.staende.offen) || typeof s.staende.best !== 'object') s.staende = neu().staende;
   s.geld = Math.max(0, Math.round(s.geld) || 0);
   s.kistenZaehler = Math.min(KISTE.garantieNach - 1, Math.max(0, Math.floor(s.kistenZaehler) || 0));
@@ -60,8 +62,9 @@ export function verkaufen(id) {
   return erloes;
 }
 
-export function direktKaufen(typ, stufe) {
-  return bezahlen(direktpreis(typ, stufe)) ? aufnehmen({ typ, stufe, zustand: 1 }) : null;
+export function direktKaufen(typ, stufe, form) {
+  if (!formenFuer(typ, stufe).includes(form)) return null;
+  return bezahlen(direktpreis(typ, stufe)) ? aufnehmen({ typ, stufe, zustand: 1, form }) : null;
 }
 
 // Ergebnis wird sofort gespeichert, die Animation zeigt es nur noch: Schliessen der Seite kostet nichts.

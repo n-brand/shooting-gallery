@@ -1,10 +1,12 @@
 // Startseite: Schiessstand, Waffenkiste, Inventar, Laden
 import * as THREE from './lib/three.module.min.js';
-import { WAFFEN, STUFEN, KISTE, SCHIESSSTAND } from './gemeinsam/balance.js';
+import { STUFEN, FORMEN, KISTE, SCHIESSSTAND } from './gemeinsam/balance.js';
 import { chancen, bisGarantie, erwarteterWert, wert, direktpreis, zustandName, TYPEN } from './gemeinsam/kisten.js';
+import { formenFuer, formVon, nameVon, eigenheiten } from './gemeinsam/formen.js';
 import * as S from './gemeinsam/speicher.js';
 import { el, geld, sterne, verbesserungen, einstellungen } from './gemeinsam/anzeige.js';
 import { waffenModell } from './gemeinsam/modelle.js';
+import { waffenBild, lichter } from './gemeinsam/foto.js';
 import { ton, tonUmschalten, stufenTon } from './gemeinsam/ton.js';
 import './gemeinsam/musik.js';
 import { AUSSEHEN } from './spiele/schiessstand/staende.js';
@@ -12,17 +14,12 @@ import { AUSSEHEN } from './spiele/schiessstand/staende.js';
 const id = (n) => document.getElementById(n);
 id('handy').hidden = matchMedia('(any-pointer: fine)').matches;
 
-// ---- Kleine Waffenbilder: ein gemeinsamer Zeichner, Ergebnis als Bilddatei im Speicher ----
-const bilder = new Map(); let foto = null;
-function waffenBild(w) {
-  const s = `${w.typ}${w.stufe}${Math.round(w.zustand * 10)}`; if (bilder.has(s)) return bilder.get(s);
-  try {
-    foto ??= (() => { const z = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); z.setSize(320, 150, false); z.toneMapping = THREE.ACESFilmicToneMapping; const sz = new THREE.Scene(), k = new THREE.OrthographicCamera(-1, 1, 0.47, -0.47, 0.01, 10); lichter(sz); return { z, sz, k }; })();
-    const m = waffenModell(w.typ, w), b = new THREE.Box3().setFromObject(m), g = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3()), h = Math.max(g.z / 1.9, g.y / 0.85);
-    foto.sz.add(m); foto.k.position.set(c.x + 2, c.y + 0.35, c.z - 0.25); foto.k.lookAt(c); foto.k.zoom = 1 / h; foto.k.updateProjectionMatrix(); foto.z.render(foto.sz, foto.k); foto.sz.remove(m); const u = foto.z.domElement.toDataURL(); bilder.set(s, u); return u;
-  } catch { return ''; }
+// Name, Stufe, Bild und Eigenheiten sind in Inventar und Laden gleich
+function karte(w, an, zustand, ...knoepfe) {
+  const s = STUFEN[w.stufe], f = formVon(w), e = eigenheiten(f);
+  return el('article', { klasse: `waffe${an ? ' an' : ''}${FORMEN[f].text ? ' legende' : ''}`, stil: `--f:${s.farbe}` }, waffenBild(w), el('b', {}, nameVon(w)), el('span', { klasse: 'stufe' }, s.name), FORMEN[f].text ? el('p', {}, FORMEN[f].text) : null, zustand ? el('small', {}, zustand) : null,
+    e.length ? el('small', {}, e.slice(0, 4).join(', ')) : null, el('small', { klasse: 'bonus' }, `+${Math.round(s.verdienst * 100)} % Geld${s.ruhe ? `, −${Math.round(s.ruhe * 100)} % Rückstoss` : ''}`), el('div', {}, ...knoepfe));
 }
-function lichter(s) { s.add(new THREE.HemisphereLight(0xe8f0ff, 0x6b5b45, 2.6)); const l = new THREE.DirectionalLight(0xfff0dc, 4); l.position.set(2, 3, 1.5); s.add(l); const f = new THREE.DirectionalLight(0x9fc4ff, 1.6); f.position.set(-1, 0.5, -2); s.add(f); }
 
 // ---- Schiessstand ----
 function haupt() {
@@ -39,7 +36,7 @@ function kistenInfo() {
   const z = S.stand.kistenZaehler, c = chancen(z), rest = bisGarantie(z), arm = S.stand.geld < KISTE.preis, prozent = (x) => (x === 0 ? '0 %' : `${x.toFixed(Number.isInteger(x) ? 0 : 1).replace('.', ',')} %`);
   id('kisteninfo').replaceChildren(el('table', { klasse: 'chancen' }, el('caption', {}, 'Chancen deiner nächsten Kiste'), ...STUFEN.map((s, i) => el('tr', { stil: `--f:${s.farbe}` }, el('th', { scope: 'row' }, s.name), el('td', { klasse: 'balken' }, el('i', { stil: `width:${c[i]}%` })), el('td', {}, prozent(c[i]))))),
     el('p', {}, rest === 1 ? 'Garantie: Diese Kiste enthält mindestens Selten.' : `Spätestens in ${rest} Kisten ist mindestens Selten garantiert.`), el('div', { klasse: 'zaehler', role: 'img', 'aria-label': `${z} von ${KISTE.garantieNach} Kisten bis zur Garantie` }, ...Array.from({ length: KISTE.garantieNach }, (_, i) => el('i', { klasse: i < z ? 'an' : '' }))),
-    el('p', { klasse: 'klein' }, `Jede Waffenart ist gleich wahrscheinlich. Im Schnitt ist der Inhalt dieser Kiste ${geld(erwarteterWert(z))} wert, sie kostet ${geld(KISTE.preis)}.`),
+    el('p', { klasse: 'klein' }, `Jede Waffenart ist gleich wahrscheinlich, darin auch jede Ausführung. Im Schnitt ist der Inhalt dieser Kiste ${geld(erwarteterWert(z))} wert, sie kostet ${geld(KISTE.preis)}.`),
     el('button', { type: 'button', klasse: 'haupt', id: 'oeffnen', disabled: arm || oeffnet, onclick: oeffnen }, `Kiste öffnen für ${geld(KISTE.preis)}`), arm ? el('p', { klasse: 'klein' }, `Dir fehlen ${geld(KISTE.preis - S.stand.geld)}. Geld gibt es am Schiessstand.`) : '');
 }
 const B = (() => {
@@ -54,7 +51,7 @@ const B = (() => {
     const licht = new THREE.PointLight(0xffffff, 0, 6); licht.position.set(0, 0.5, 0); s.add(licht);
     const waffe = new THREE.Group(); s.add(waffe); const b = { z, s, k, kiste, deckel, licht, waffe, t: -1, w: null };
     const gr = () => { const w = c.clientWidth, h = c.clientHeight; if (!w) return; z.setSize(w, h, false); k.aspect = w / h; k.fov = w / h < 1.2 ? 46 : 32; k.updateProjectionMatrix(); }; new ResizeObserver(gr).observe(c); gr();
-    let alt = performance.now(); z.setAnimationLoop((n) => { const dt = Math.min(0.05, (n - alt) / 1000); alt = n; kistenBild(b, dt); z.render(s, k); }); return b;
+    let alt = performance.now(); z.setAnimationLoop((n) => { const dt = Math.min(0.05, (n - alt) / 1000); alt = n; kistenBild(b, dt); waffe.children[0]?.userData.leben?.(b.uhr); z.render(s, k); }); return b;
   } catch { return null; }
 })();
 // Die Kiste verrät vor dem Aufgehen nichts: jede Öffnung sieht bis zum Aufdecken genau gleich aus.
@@ -63,19 +60,19 @@ function kistenBild(b, dt) {
   if (b.t < 0) { b.kiste.rotation.set(0, Math.sin(b.uhr * 0.6) * 0.25, 0); b.kiste.position.y = 0; b.deckel.rotation.x += (0 - b.deckel.rotation.x) * Math.min(1, dt * 6); b.licht.intensity *= 0.9; return; }
   const v = b.t; b.t += dt; b.kiste.rotation.y *= 1 - Math.min(1, dt * 6);
   if (b.t < auf) { const p = (b.t % 0.62) / 0.62, st = p < 0.45 ? Math.sin(p * 45) * 0.05 * (1 - p) : 0; b.kiste.rotation.z = st; b.kiste.position.y = Math.abs(st) * 1.2; if (Math.floor(b.t / 0.62) !== Math.floor(v / 0.62) || v === 0) ton('ruetteln'); return; }
-  if (v < auf) { ton('aufgehen'); b.kiste.rotation.z = b.kiste.position.y = 0; b.licht.color.set(STUFEN[b.w.stufe].farbe); b.waffe.clear(); b.waffe.add(waffenModell(b.w.typ, b.w)); const m = b.waffe.children[0], bx = new THREE.Box3().setFromObject(m), g = 1.7 / Math.max(bx.getSize(new THREE.Vector3()).z, 0.55), c = bx.getCenter(new THREE.Vector3()); m.scale.setScalar(g); m.position.copy(c).multiplyScalar(-g); }
+  if (v < auf) { ton('aufgehen'); b.kiste.rotation.z = b.kiste.position.y = 0; b.licht.color.set(STUFEN[b.w.stufe].farbe); b.waffe.clear(); b.waffe.add(b.modell); const m = b.modell, bx = new THREE.Box3().setFromObject(m), g = 1.7 / Math.max(bx.getSize(new THREE.Vector3()).z, 0.55), c = bx.getCenter(new THREE.Vector3()); m.scale.setScalar(g); m.position.copy(c).multiplyScalar(-g); }
   const p = Math.min(1, (b.t - auf) / (KISTE.dauer - auf)), w = 1 - (1 - p) ** 3; b.deckel.rotation.x = -1.95 * w; b.licht.intensity = 26 * w; b.waffe.position.set(0, 0.35 + 1.0 * w, 0.2 * w); b.waffe.scale.setScalar(0.25 + 0.75 * w); b.waffe.rotation.y = Math.PI / 2 + (1 - w) * 2 + Math.sin((b.t - auf) * 0.7) * 0.45;
   if (p >= 1 && !b.fertig) { b.fertig = true; b.aufdecken(); }
 }
 function oeffnen() {
   if (oeffnet) return; const w = S.kisteOeffnen(); if (!w) { ton('nein'); return; }
   oeffnet = true; alles(false); id('ergebnis').replaceChildren(el('button', { type: 'button', onclick: () => { if (B && B.t < KISTE.dauer * 0.71) B.t = KISTE.dauer * 0.71; } }, 'Überspringen'));
-  if (B) { B.waffe.clear(); B.w = w; B.t = 0; B.fertig = false; B.aufdecken = () => zeigen(w); } else zeigen(w);
+  if (B) { B.waffe.clear(); B.w = w; B.modell = waffenModell(w.typ, w); B.z.compileAsync(B.modell, B.k, B.s).catch(() => {}); B.t = 0; B.fertig = false; B.aufdecken = () => zeigen(w); } else zeigen(w);
 }
 function zeigen(w) {
   oeffnet = false; stufenTon(w.stufe); const s = STUFEN[w.stufe], v = wert(w);
   const schluss = () => { if (B) { B.t = -1; B.waffe.clear(); } id('ergebnis').replaceChildren(); alles(); };
-  id('ergebnis').replaceChildren(el('div', { klasse: 'fund', stil: `--f:${s.farbe}` }, el('b', {}, WAFFEN[w.typ].name), el('span', { klasse: 'stufe' }, s.name), el('span', {}, `Zustand ${Math.round(w.zustand * 100)} % (${zustandName(w.zustand)}), Wert ${geld(v)}`),
+  id('ergebnis').replaceChildren(el('div', { klasse: 'fund', stil: `--f:${s.farbe}` }, el('b', {}, nameVon(w)), el('span', { klasse: 'stufe' }, s.name), el('span', {}, FORMEN[formVon(w)].text ?? eigenheiten(formVon(w)).slice(0, 4).join(', ')), el('span', {}, `Zustand ${Math.round(w.zustand * 100)} % (${zustandName(w.zustand)}), Wert ${geld(v)}`),
     el('div', {}, el('button', { type: 'button', klasse: 'haupt', onclick: () => { ton('klick'); schluss(); } }, 'Behalten'), el('button', { type: 'button', onclick: () => { S.verkaufen(w.id); ton('geld'); schluss(); } }, `Verkaufen für ${geld(v)}`))));
   alles();
 }
@@ -83,16 +80,16 @@ function zeigen(w) {
 // ---- Inventar und Laden ----
 function inventar() {
   const l = [...S.stand.waffen].sort((a, b) => b.stufe - a.stufe || wert(b) - wert(a));
-  id('inventar').replaceChildren(...(l.length ? l.map((w) => { const s = STUFEN[w.stufe], an = S.stand.gewaehlt[w.typ] === w.id, v = wert(w);
-    return el('article', { klasse: `waffe${an ? ' an' : ''}`, stil: `--f:${s.farbe}` }, el('img', { src: waffenBild(w), alt: '' }), el('b', {}, WAFFEN[w.typ].name), el('span', { klasse: 'stufe' }, s.name), el('small', {}, `Zustand ${Math.round(w.zustand * 100)} % (${zustandName(w.zustand)})`), el('small', {}, `+${Math.round(s.verdienst * 100)} % Geld${s.ruhe ? `, −${Math.round(s.ruhe * 100)} % Rückstoss` : ''}`),
-      el('div', {}, an ? el('span', { klasse: 'marke' }, 'Ausgerüstet') : el('button', { type: 'button', onclick: () => { S.waehlen(w.id); ton('schlitten'); alles(); } }, 'Ausrüsten'), el('button', { type: 'button', onclick: (e) => sicher(e.currentTarget, w.stufe >= 2, () => { S.verkaufen(w.id); ton('geld'); alles(); }) }, `Verkaufen ${geld(v)}`))); }) : [el('p', {}, 'Du hast gerade keine eigene Waffe. Am Schiessstand bekommst du Leihwaffen.')]));
+  id('inventar').replaceChildren(...(l.length ? l.map((w) => { const an = S.stand.gewaehlt[w.typ] === w.id, v = wert(w);
+    return karte(w, an, `Zustand ${Math.round(w.zustand * 100)} % (${zustandName(w.zustand)})`,
+      an ? el('span', { klasse: 'marke' }, 'Ausgerüstet') : el('button', { type: 'button', onclick: () => { S.waehlen(w.id); ton('schlitten'); alles(); } }, 'Ausrüsten'), el('button', { type: 'button', onclick: (e) => sicher(e.currentTarget, w.stufe >= 2, () => { S.verkaufen(w.id); ton('geld'); alles(); }) }, `Verkaufen ${geld(v)}`)); }) : [el('p', {}, 'Du hast gerade keine eigene Waffe. Am Schiessstand bekommst du Leihwaffen.')]));
 }
 // Wertvolles fragt einmal nach
 function sicher(knopf, fragen, fn) { if (!fragen || knopf.dataset.sicher) return fn(); knopf.dataset.sicher = 1; const alt = knopf.textContent; knopf.textContent = 'Wirklich verkaufen?'; setTimeout(() => { if (knopf.isConnected) { delete knopf.dataset.sicher; knopf.textContent = alt; } }, 2500); }
 let ladenStufe = 0;
 function laden() {
   id('direkt').replaceChildren(el('div', { klasse: 'reiter' }, ...STUFEN.map((s, i) => el('button', { type: 'button', stil: `--f:${s.farbe}`, 'aria-pressed': String(i === ladenStufe), onclick: () => { ladenStufe = i; ton('klick'); laden(); } }, s.name))),
-    el('div', { klasse: 'raster' }, ...TYPEN.map((t) => { const p = direktpreis(t, ladenStufe), s = STUFEN[ladenStufe]; return el('article', { klasse: 'waffe', stil: `--f:${s.farbe}` }, el('img', { src: waffenBild({ typ: t, stufe: ladenStufe, zustand: 1 }), alt: '' }), el('b', {}, WAFFEN[t].name), el('span', { klasse: 'stufe' }, s.name), el('small', {}, `+${Math.round(s.verdienst * 100)} % Geld${s.ruhe ? `, −${Math.round(s.ruhe * 100)} % Rückstoss` : ''}`), el('div', {}, el('button', { type: 'button', disabled: S.stand.geld < p, onclick: () => { if (S.direktKaufen(t, ladenStufe)) { ton('kauf'); alles(); } } }, `Kaufen ${geld(p)}`))); })));
+    el('div', { klasse: 'raster' }, ...TYPEN.flatMap((t) => formenFuer(t, ladenStufe).map((form) => { const p = direktpreis(t, ladenStufe); return karte({ typ: t, stufe: ladenStufe, zustand: 1, form }, false, null, el('button', { type: 'button', disabled: S.stand.geld < p, onclick: () => { if (S.direktKaufen(t, ladenStufe, form)) { ton('kauf'); alles(); } } }, `Kaufen ${geld(p)}`)); }))));
 }
 const ausbau = verbesserungen(() => alles()); id('ausbau').append(ausbau);
 function alles(mitInventar = true) { id('geld').textContent = geld(S.stand.geld); id('ton').textContent = S.stand.stumm ? 'Ton aus' : 'Ton an'; kistenInfo(); if (mitInventar) inventar(); laden(); ausbau.neu(); }

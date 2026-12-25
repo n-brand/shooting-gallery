@@ -26,6 +26,47 @@ export const WAFFEN = {
   },
 };
 
+// Ausführungen: Jede Waffenart gibt es in mehreren Bauformen, Legendäre haben ein eigenes Design (gemeinsam/legenden.js).
+// stufen = Seltenheiten, in denen es sie gibt (Index in STUFEN). werte = nur, was von WAFFEN abweicht. text = Zeile in Laden und Inventar.
+const NORMAL = [0, 1, 2, 3], LEGENDE = [4];
+export const FORMEN = {
+  pistole: { typ: 'pistole', name: 'Pistole', stufen: NORMAL },
+  taschenpistole: { typ: 'pistole', name: 'Taschenpistole', stufen: NORMAL, werte: { magazin: 8, takt: 0.13, streuung: 0.014, rueckstoss: 0.015, nachladen: 0.75 } },
+  revolver: { typ: 'pistole', name: 'Revolver', stufen: NORMAL, werte: { magazin: 6, schaden: 22, stoss: 9, takt: 0.3, streuung: 0.007, streuungZiel: 0.0012, rueckstoss: 0.038, nachladen: 1.5 } },
+  matchpistole: { typ: 'pistole', name: 'Matchpistole', stufen: NORMAL, werte: { magazin: 10, takt: 0.2, streuung: 0.006, streuungZiel: 0.0006, zoom: 1.9, rueckstoss: 0.018, nachladen: 1.3 } },
+  drachenzahn: { typ: 'pistole', name: 'Drachenzahn', stufen: LEGENDE, text: 'Der Schlitten ist ein Drachenkopf und speit Funken.', werte: { magazin: 15, takt: 0.15, stoss: 7 } },
+  eisblume: { typ: 'pistole', name: 'Eisblume', stufen: LEGENDE, text: 'Aus klarem Eis geschliffen, bleibt eiskalt ruhig.', werte: { streuung: 0.006, streuungZiel: 0.0008, rueckstoss: 0.01, nachladen: 0.95 } },
+  goldrausch: { typ: 'pistole', name: 'Goldrausch', stufen: LEGENDE, text: 'Graviertes Gold, Elfenbein und Rubine in der Trommel.', werte: { magazin: 8, schaden: 24, stoss: 10, takt: 0.26, streuung: 0.007, rueckstoss: 0.034 } },
+  neonviper: { typ: 'pistole', name: 'Neonviper', stufen: LEGENDE, text: 'Eine leuchtende Schlange windet sich um den Lauf.', werte: { magazin: 24, takt: 0.1, streuung: 0.015, rueckstoss: 0.011, nachladen: 1.5, dauerfeuer: true } },
+
+  schrotflinte: { typ: 'schrotflinte', name: 'Schrotflinte', stufen: NORMAL },
+  doppelflinte: { typ: 'schrotflinte', name: 'Doppelflinte', stufen: NORMAL, werte: { magazin: 2, takt: 0.25, kugeln: 14, nachladen: 1.2, rueckstoss: 0.085, streuung: 0.056 } },
+  trommelflinte: { typ: 'schrotflinte', name: 'Trommelflinte', stufen: NORMAL, werte: { magazin: 10, takt: 0.5, kugeln: 8, nachladen: 2.7, rueckstoss: 0.055, streuung: 0.07 } },
+  stummelflinte: { typ: 'schrotflinte', name: 'Stummelflinte', stufen: NORMAL, werte: { magazin: 4, takt: 0.6, kugeln: 12, nachladen: 1.4, streuung: 0.09, streuungZiel: 0.07 } },
+  donnerbuechse: { typ: 'schrotflinte', name: 'Donnerbüchse', stufen: LEGENDE, text: 'Alte Piratenbüchse mit Messingtrichter.', werte: { magazin: 3, takt: 0.9, kugeln: 20, stoss: 5, nachladen: 1.7, rueckstoss: 0.1, streuung: 0.085, streuungZiel: 0.06 } },
+  haifisch: { typ: 'schrotflinte', name: 'Haifisch', stufen: LEGENDE, text: 'Bei jedem Schuss schnappt das Maul zu.', werte: { magazin: 8, takt: 0.6, kugeln: 11, streuung: 0.052, streuungZiel: 0.034 } },
+  popcornkanone: { typ: 'schrotflinte', name: 'Popcornkanone', stufen: LEGENDE, text: 'Frisch vom Jahrmarkt, der Eimer ist randvoll.', werte: { magazin: 14, takt: 0.32, kugeln: 7, nachladen: 2.5, rueckstoss: 0.032, streuung: 0.068, dauerfeuer: true } },
+  kuerbiskoenig: { typ: 'schrotflinte', name: 'Kürbiskönig', stufen: LEGENDE, text: 'Gekrönt, geschnitzt und von innen beleuchtet.', werte: { magazin: 7, kugeln: 13, takt: 0.66, nachladen: 1.7 } },
+
+  scharfschuetzengewehr: { typ: 'scharfschuetzengewehr', name: 'Scharfschützengewehr', stufen: NORMAL },
+  jagdbuechse: { typ: 'scharfschuetzengewehr', name: 'Jagdbüchse', stufen: NORMAL, werte: { magazin: 4, takt: 0.75, zoom: 3.5, streuung: 0.016, rueckstoss: 0.06, nachladen: 1.7 } },
+  unterhebelbuechse: { typ: 'scharfschuetzengewehr', name: 'Unterhebelbüchse', stufen: NORMAL, werte: { magazin: 8, schaden: 50, stoss: 14, takt: 0.5, zoom: 2, fernrohr: false, streuung: 0.012, streuungZiel: 0.001, rueckstoss: 0.045, nachladen: 2.6 } },
+  schweresgewehr: { typ: 'scharfschuetzengewehr', name: 'Schweres Gewehr', stufen: NORMAL, werte: { magazin: 3, schaden: 95, stoss: 32, takt: 1.25, zoom: 7, streuung: 0.03, rueckstoss: 0.11, nachladen: 2.6 } },
+  sternenjaeger: { typ: 'scharfschuetzengewehr', name: 'Sternenjäger', stufen: LEGENDE, text: 'Kleine Planeten kreisen um den Lauf.', werte: { magazin: 7, takt: 0.85, zoom: 6, streuung: 0.017 } },
+  blitzfaenger: { typ: 'scharfschuetzengewehr', name: 'Blitzfänger', stufen: LEGENDE, text: 'Kupferspule unter Strom, der Blitz trifft auch knapp daneben.', werte: { magazin: 6, takt: 0.8, dicke: 0.09, nachladen: 1.9 } },
+  phoenix: { typ: 'scharfschuetzengewehr', name: 'Phönix', stufen: LEGENDE, text: 'Flügel aus Glut. Kaum leer, schon wieder geladen.', werte: { magazin: 6, nachladen: 1.1, rueckstoss: 0.06 } },
+  zuckerstange: { typ: 'scharfschuetzengewehr', name: 'Zuckerstange', stufen: LEGENDE, text: 'Lebkuchen, Zuckerguss und eine Stange mit Drall.', werte: { magazin: 9, takt: 0.62, zoom: 4, rueckstoss: 0.045, streuung: 0.018 } },
+
+  granatwerfer: { typ: 'granatwerfer', name: 'Granatwerfer', stufen: NORMAL },
+  einzelrohr: { typ: 'granatwerfer', name: 'Einzelrohr', stufen: NORMAL, werte: { magazin: 1, nachladen: 1.05, streuung: 0.003, granate: { tempo: 48, schwerkraft: 9 } } },
+  vierling: { typ: 'granatwerfer', name: 'Vierling', stufen: NORMAL, werte: { takt: 0.35, nachladen: 3, streuung: 0.018 } },
+  handmoerser: { typ: 'granatwerfer', name: 'Handmörser', stufen: NORMAL, werte: { magazin: 2, takt: 1.1, nachladen: 1.8, rueckstoss: 0.08, granate: { tempo: 26, schwerkraft: 13 } } },
+  feuerwerk: { typ: 'granatwerfer', name: 'Feuerwerk', stufen: LEGENDE, text: 'Sechs Raketen im Bündel, jede platzt in bunte Sterne.', werte: { magazin: 6, takt: 0.55, granate: { tempo: 40, schwerkraft: 8 } } },
+  vulkan: { typ: 'granatwerfer', name: 'Vulkan', stufen: LEGENDE, text: 'Glühender Fels. Wenige Schüsse, dafür ein grösserer Krater.', werte: { magazin: 3, takt: 1, rueckstoss: 0.08, granate: { radius: 4.8 } } },
+  krake: { typ: 'granatwerfer', name: 'Krake', stufen: LEGENDE, text: 'Acht Arme, acht Schuss.', werte: { magazin: 8, takt: 0.7, nachladen: 3.2 } },
+  drehorgel: { typ: 'granatwerfer', name: 'Drehorgel', stufen: LEGENDE, text: 'Spielt mit jedem Schuss ein Stück vom lieben Augustin.', werte: { magazin: 5, takt: 0.7, rueckstoss: 0.045, nachladen: 2 } },
+};
+
 // chance in Prozent (Summe 100). wert = Faktor auf den Grundwert.
 // verdienst = Zuschlag auf verdientes Geld, ruhe = weniger Rückstoss. Leihwaffen haben keinen Bonus.
 export const STUFEN = [

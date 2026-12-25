@@ -2,15 +2,16 @@
 import * as THREE from '../lib/three.module.min.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), zuf = (a, b) => a + Math.random() * (b - a);
-function kreisBild(stufen, strahlen = 0) {
+function kreisBild(stufen, strahlen = 0, strahl = 'rgba(255,235,180,.9)') {
   const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
   stufen.forEach(([o, f]) => g.addColorStop(o, f)); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
-  x.strokeStyle = 'rgba(255,235,180,.9)'; x.lineWidth = 4; for (let k = 0; k < strahlen; k++) { const a = (k / strahlen) * Math.PI * 2; x.beginPath(); x.moveTo(32, 32); x.lineTo(32 + Math.cos(a) * 30, 32 + Math.sin(a) * 30); x.stroke(); }
+  x.strokeStyle = strahl; x.lineWidth = 4; for (let k = 0; k < strahlen; k++) { const a = (k / strahlen) * Math.PI * 2; x.beginPath(); x.moveTo(32, 32); x.lineTo(32 + Math.cos(a) * 30, 32 + Math.sin(a) * 30); x.stroke(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 let bilder = null;
 export const bild = (n) => (bilder ??= {
   blitz: kreisBild([[0, 'rgba(255,255,235,1)'], [0.3, 'rgba(255,195,90,.9)'], [1, 'rgba(255,120,0,0)']], 7),
+  hell: kreisBild([[0, 'rgba(255,255,255,1)'], [0.3, 'rgba(255,255,255,.8)'], [1, 'rgba(255,255,255,0)']], 7, 'rgba(255,255,255,.9)'), // wie blitz, aber farblos zum Einfärben
   glut: kreisBild([[0, 'rgba(255,255,240,1)'], [0.35, 'rgba(255,170,60,.8)'], [1, 'rgba(255,80,0,0)']]),
   rauch: kreisBild([[0, 'rgba(255,255,255,.75)'], [0.5, 'rgba(255,255,255,.35)'], [1, 'rgba(255,255,255,0)']]),
 })[n];
@@ -56,16 +57,25 @@ export class Effekte {
     const o = new THREE.Mesh(new THREE.BoxGeometry(breite, breite, l), new THREE.MeshBasicMaterial({ color: farbe, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending }));
     o.position.copy(a).lerp(b, 0.5); o.lookAt(b); this.szene.add(o); this.liste.push({ o, leben, max: leben, wachsen: 0, steigen: 0, deck: 0.75, eigen: true });
   }
+  // Gezackter Blitz statt gerader Leuchtspur
+  blitzspur(a, b, farbe) {
+    const n = Math.max(3, Math.min(12, Math.round(a.distanceTo(b) / 1.3))), punkte = Array.from({ length: n + 1 }, (_, i) => { const p = a.clone().lerp(b, i / n); return i && i < n ? p.add(V(zuf(-1, 1), zuf(-1, 1), zuf(-1, 1)).multiplyScalar(0.16)) : p; });
+    for (let i = 0; i < n; i++) { this.spur(punkte[i], punkte[i + 1], farbe, 0.16, 0.024); if (i && Math.random() < 0.4) this.spur(punkte[i], punkte[i].clone().add(V(zuf(-1, 1), zuf(-1, 1), zuf(-0.6, 0.6)).multiplyScalar(0.7)), farbe, 0.12, 0.012); }
+  }
+  // Bunter Zusatz zur Explosion: Granaten der legendären Werfer
+  funkenregen(p, farben, r) {
+    farben.forEach((f, i) => { this.splitter(p, f, Math.round(90 / farben.length), 9 + i, null, 0.075); for (let k = 0; k < 3; k++) this._bild('hell', p.clone().add(V(zuf(-1, 1), zuf(-0.2, 1), zuf(-1, 1)).multiplyScalar(r * 0.45)), r * zuf(0.25, 0.5), zuf(0.3, 0.7), { farbe: f, hell: true, wachsen: 1.4 }); });
+  }
   explosion(p, r) {
     this._bild('blitz', p, r * 1.7, 0.12, { hell: true, wachsen: 8 });
     for (let i = 0; i < 9; i++) this._bild('glut', p.clone().add(V(zuf(-1, 1), zuf(-0.3, 1), zuf(-1, 1)).multiplyScalar(r * 0.3)), r * zuf(0.4, 0.8), zuf(0.2, 0.45), { hell: true, wachsen: 3 });
     for (let i = 0; i < 12; i++) this._bild('rauch', p.clone().add(V(zuf(-1, 1), zuf(0, 1), zuf(-1, 1)).multiplyScalar(r * 0.35)), r * zuf(0.4, 0.8), zuf(0.8, 1.9), { farbe: Math.random() < 0.5 ? 0x4c4640 : 0x857c70, wachsen: 1.2, steigen: 1.4, deck: 0.6 });
     this.splitter(p, 0xffa040, 45, 13, null, 0.06); this.splitter(p, 0x4a443d, 35, 9, null, 0.1);
-    this.licht.position.copy(p); this.licht.position.y += 0.6; this.licht.intensity = 260;
+    this.licht.color.set(0xffb060); this.licht.position.copy(p); this.licht.position.y += 0.6; this.licht.intensity = 260;
     this.ruetteln(Math.min(0.09, 0.9 / Math.max(4, this.kamera.position.distanceTo(p))));
   }
   ruetteln(s) { this.beben = Math.max(this.beben, s); }
-  blitzLicht(p) { this.licht.position.copy(p); this.licht.intensity = Math.max(this.licht.intensity, 4); }
+  blitzLicht(p, farbe = 0xffb060) { if (this.licht.intensity > 4) return; this.licht.color.set(farbe); this.licht.position.copy(p); this.licht.intensity = 4; }
   zahl(p, text, art = '') {
     const v = p.clone().project(this.kamera); if (v.z > 1 || !this.zahlen) return;
     const e = document.createElement('div'); e.className = `zahl ${art}`; e.textContent = text;

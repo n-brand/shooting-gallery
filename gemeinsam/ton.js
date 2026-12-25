@@ -56,6 +56,8 @@ const TOENE = {
   kauf() { rauschen(0.25, 0.04, 3000, 2200, { art: 'bandpass', q: 4 }); klang(0.18, 0.1, 1175, 1175, { nach: 0.06 }); klang(0.2, 0.3, 1760, 1760, { nach: 0.13 }); },
   explosion() { rauschen(2, 0.9, 1800, 40); klang(1.8, 0.6, 95, 24); rauschen(0.7, 0.1, 5000, 1500, { art: 'highpass' }); rauschen(0.4, 1.8, 500, 60, { nach: 0.15 }); },
   leer() { rauschen(0.3, 0.03, 3500, 2500, { art: 'bandpass', q: 6 }); },
+  // Eigener Klang einer legendären Waffe, zusätzlich zum Schuss. toene stehen in legenden.js
+  legende(liste) { for (const [v, dauer, f1, f2, form, nach] of liste) klang(v, dauer, f1, f2, { form, nach }); },
   magRaus() { rauschen(0.35, 0.06, 1800, 900, { art: 'bandpass', q: 3 }); }, magRein() { rauschen(0.45, 0.05, 1200, 2200, { art: 'bandpass', q: 3 }); klang(0.2, 0.05, 260, 150); },
   schlitten() { rauschen(0.35, 0.04, 2500, 3500, { art: 'bandpass', q: 4 }); rauschen(0.4, 0.04, 3500, 2000, { art: 'bandpass', q: 4, nach: 0.09 }); },
   metall() { const f = 700 + Math.random() * 500; klang(0.28, 0.35, f, f * 0.98); klang(0.2, 0.25, f * 2.76, f * 2.7); klang(0.12, 0.15, f * 5.4); rauschen(0.3, 0.03, 6000, 3000, { art: 'highpass' }); },

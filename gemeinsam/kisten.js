@@ -1,5 +1,6 @@
 // Kisten-Rechnung ohne Anzeige. Anzeige und Ziehung benutzen dieselbe Funktion chancen(), darum stimmt die Anzeige immer.
 import { WAFFEN, STUFEN, KISTE, ZUSTAND_SOCKEL, ZUSTAENDE, DIREKTKAUF_FAKTOR } from './balance.js';
+import { formenFuer } from './formen.js';
 
 export const TYPEN = Object.keys(WAFFEN);
 
@@ -16,9 +17,9 @@ export function ziehen(zaehler, zufall = Math.random) {
   const c = chancen(zaehler);
   let wurf = zufall() * 100, stufe = c.findLastIndex((x) => x > 0);
   for (let i = 0; i < c.length; i++) { if (wurf < c[i]) { stufe = i; break; } wurf -= c[i]; }
-  const typ = TYPEN[Math.min(TYPEN.length - 1, Math.floor(zufall() * TYPEN.length))];
+  const aus = (l) => l[Math.min(l.length - 1, Math.floor(zufall() * l.length))], typ = aus(TYPEN);
   const zustand = Math.round((KISTE.zustandMin + (1 - KISTE.zustandMin) * zufall()) * 100) / 100;
-  return { waffe: { typ, stufe, zustand }, zaehler: stufe >= KISTE.garantieStufe ? 0 : zaehler + 1 };
+  return { waffe: { typ, stufe, zustand, form: aus(formenFuer(typ, stufe)) }, zaehler: stufe >= KISTE.garantieStufe ? 0 : zaehler + 1 };
 }
 
 export const wert = ({ typ, stufe, zustand }) =>

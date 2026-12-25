@@ -1,7 +1,7 @@
 // Bausteine für die Stände: Material, Blöcke, Dosen, Flaschen, Fässer, Himmel
 import * as THREE from '../lib/three.module.min.js';
 
-function muster(b, h, malen) { const c = document.createElement('canvas'); c.width = b; c.height = h; malen(c.getContext('2d'), b, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; }
+export function muster(b, h, malen) { const c = document.createElement('canvas'); c.width = b; c.height = h; malen(c.getContext('2d', { willReadFrequently: true }), b, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; }
 const zuf = (a, b) => a + Math.random() * (b - a);
 const koernig = (grund, staerke, n) => (x, b, h) => { x.fillStyle = grund; x.fillRect(0, 0, b, h); for (let i = 0; i < n; i++) { x.fillStyle = `rgba(${Math.random() < 0.5 ? '0,0,0' : '255,255,255'},${Math.random() * staerke})`; const g = zuf(1, 5); x.fillRect(zuf(0, b), zuf(0, h), g, g); } };
 const bilder = {
