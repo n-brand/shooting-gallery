@@ -1,56 +1,32 @@
-// Waffenmodelle aus einfachen Formen (Meter, Lauf nach -z, Ursprung am Griff). Pistole, Schrotflinte und
-// Scharfschützengewehr sind nach Nicolas' eigenen Modellen aus Batverse gebaut, der Granatwerfer ist neu.
-// Jede Ausführung aus FORMEN hat hier ihre Bauform, die legendären stehen in legenden.js.
+// Waffenmodelle aus einfachen Formen (Meter, Lauf nach -z, Ursprung am Griff). Pistole, Schrotflinte, Scharfschützengewehr und
+// die Automatikwaffen sind Nicolas' eigene Modelle aus Batverse (batverse.js), die anderen Bauformen sind hier gebaut.
+// Jede normale Waffe aus FORMEN hat hier ihr Modell, die legendären stehen in legenden.js.
 import * as THREE from '../lib/three.module.min.js';
-import { STUFEN } from './balance.js';
-import { formVon } from './formen.js';
-import { M, werkzeug, bemalt, holz, weich, sternform, kreis } from './werkzeug.js';
+import { formVon, designVon } from './formen.js';
+import { M, werkzeug, holz, weich, sternform, kreis } from './werkzeug.js';
+import { designStoff } from './designs.js';
+import { batWaffe } from './batverse.js';
 import { LEGENDEN } from './legenden.js';
 
-// farbe = Akzentteile nach Seltenheit, zustand = je schlechter, desto matter und fleckiger
-function akzent(stufe, zustand) {
-  if (stufe === null) return null;
-  const c = new THREE.Color(STUFEN[stufe].farbe).lerp(new THREE.Color(0x4a4238), (1 - zustand) * 0.55), muster = [null, null, 'streifen', 'waben'][stufe];
-  const m = { farbe: c, metall: stufe >= 3 ? 0.65 : 0.25, rau: 0.25 + (1 - zustand) * 0.6, emissive: c, emissiveIntensity: stufe === 4 ? 0.22 : stufe === 3 ? 0.14 : 0.04 };
-  return bemalt(muster, m);
-}
-
-// Gebrauchte Legendäre: gleiche Form, aber stumpfer, dunkler und mit weniger Glut
+// Gebrauchte Waffen: gleiche Form, aber stumpfer, dunkler und mit weniger Glut
 function altern(g, zustand) {
   if (zustand > 0.97) return; const alt = 1 - zustand, neu = new Map(), schmutz = new THREE.Color(0x4a4238);
-  g.traverse((o) => { if (!o.isMesh) return; if (!neu.has(o.material)) { const m = o.material.clone(); m.color.lerp(schmutz, alt * 0.4); m.roughness = Math.min(1, m.roughness + alt * 0.45); m.emissiveIntensity *= 1 - alt * 0.6; neu.set(o.material, m); } o.material = neu.get(o.material); });
+  g.traverse((o) => { if (!o.isMesh) return; if (!neu.has(o.material)) { const m = o.material.clone(); m.color.lerp(schmutz, alt * 0.4); if (m.isMeshStandardMaterial) { m.roughness = Math.min(1, m.roughness + alt * 0.45); m.emissiveIntensity *= 1 - alt * 0.6; } neu.set(o.material, m); } o.material = neu.get(o.material); });
 }
 
+// F = Werkstoff des Designs, null heisst ab Werk
 const BAU = {
-  pistole(g, w, F) {
-    const s = new THREE.Group(); g.add(s); const o = werkzeug(s);
-    o.box(F ?? M.metall, 0.03, 0.03, 0.19, 0, 0.105, -0.06); for (let k = 0; k < 6; k++) o.box(M.grau, 0.031, 0.022, 0.003, 0, 0.106, 0.012 + k * 0.006);
-    o.box(M.metall, 0.006, 0.007, 0.006, 0, 0.123, -0.145); for (const x of [-0.006, 0.006]) o.box(M.metall, 0.005, 0.007, 0.006, x, 0.123, 0.025); o.box(M.leucht, 0.003, 0.003, 0.001, 0, 0.1235, -0.1415);
-    w.profil(M.kunst, [[-0.15, 0.094], [0.03, 0.094], [0.048, 0.086], [0.05, 0.062], [0.072, -0.018], [0.028, -0.024], [0.004, 0.042], [-0.012, 0.05], [-0.06, 0.05], [-0.066, 0.072], [-0.15, 0.072]], 0.028);
-    for (let k = 0; k < 4; k++) w.box(M.grau, 0.03, 0.004, 0.022, 0, -0.008 + k * 0.016, 0.044 - k * 0.004, -0.3);
-    w.box(M.grau, 0.026, 0.01, 0.046, 0, -0.023, 0.05, -0.25); w.buegel(0.068, -0.03, 0.019); w.box(M.metall, 0.004, 0.016, 0.004, 0, 0.065, -0.025); w.rohr(M.grau, 0.0065, 0.012, 0, 0.105, -0.158);
-    return { muendung: [0, 0.105, -0.17], schieber: s, hub: 0.035, huefte: [0.125, -0.2, -0.5], ziel: [0, -0.128, -0.34] };
-  },
-  schrotflinte(g, w, F) {
-    w.box(M.metall, 0.044, 0.072, 0.25, 0, 0.076, -0.075); w.box(M.kunst, 0.004, 0.026, 0.07, 0.023, 0.086, -0.07); w.box(M.metall, 0.03, 0.012, 0.06, 0, 0.034, -0.03);
-    w.rohr(M.metall, 0.0115, 0.5, 0, 0.099, -0.45); w.box(M.metall, 0.008, 0.006, 0.48, 0, 0.113, -0.45); w.rohr(M.metall, 0.0115, 0.43, 0, 0.061, -0.415); w.rohr(M.metall, 0.0125, 0.02, 0, 0.061, -0.635); w.box(M.metall, 0.03, 0.05, 0.016, 0, 0.08, -0.6);
-    const s = new THREE.Group(); g.add(s); const o = werkzeug(s); o.rohr(F ?? M.holz, 0.024, 0.17, 0, 0.064, -0.36); for (let k = 0; k < 6; k++) o.rohr(M.kunst, 0.0246, 0.006, 0, 0.064, -0.3 - k * 0.022);
-    w.buegel(0.036, -0.03, 0.022); w.box(M.metall, 0.006, 0.022, 0.006, 0, 0.022, -0.035, 0.3);
-    w.profil(F ?? M.holz, [[0.04, 0.106], [0.37, 0.088], [0.37, -0.035], [0.25, -0.008], [0.15, 0.028], [0.1, 0.036], [0.07, 0.02], [0.045, 0.02], [0.04, 0.04]], 0.034);
-    w.box(M.kunst, 0.042, 0.13, 0.018, 0, 0.027, 0.38); w.box(M.leucht, 0.007, 0.007, 0.007, 0, 0.12, -0.69); w.box(M.messing, 0.012, 0.016, 0.03, 0.026, 0.075, -0.08);
-    return { muendung: [0, 0.099, -0.72], schieber: s, hub: 0.1, huefte: [0.15, -0.21, -0.46], ziel: [0, -0.142, -0.32] };
-  },
-  scharfschuetzengewehr(g, w, F) {
-    const S = F ?? M.oliv;
-    w.box(M.metall, 0.045, 0.055, 0.28, 0, 0.075, -0.1); w.rohr(M.metall, 0.012, 0.6, 0, 0.08, -0.54, 0.0095); w.rohr(M.grau, 0.02, 0.08, 0, 0.08, -0.88); w.box(S, 0.05, 0.06, 0.36, 0, 0.055, -0.33);
-    w.profil(S, [[0.04, 0.1], [0.2, 0.1], [0.23, 0.125], [0.345, 0.125], [0.36, 0.105], [0.36, -0.04], [0.31, -0.045], [0.17, 0.02], [0.07, 0.03], [0.04, 0.05]], 0.045);
-    w.box(M.kunst, 0.05, 0.17, 0.02, 0, 0.04, 0.37); w.box(S, 0.034, 0.1, 0.045, 0, -0.005, 0.02, 0.3); w.buegel(0.035, -0.04, 0.02); w.box(M.metall, 0.03, 0.06, 0.05, 0, 0.02, -0.12);
-    w.rohr(M.metall, 0.019, 0.3, 0, 0.15, -0.1); w.rohr(M.metall, 0.03, 0.07, 0, 0.15, -0.28, 0.019); w.rohr(M.metall, 0.019, 0.05, 0, 0.15, 0.07, 0.026); w.rohr(M.glas, 0.027, 0.004, 0, 0.15, -0.316);
-    for (const z of [-0.17, -0.03]) w.box(M.metall, 0.03, 0.04, 0.02, 0, 0.115, z);
-    const s = new THREE.Group(); g.add(s); const o = werkzeug(s); const k = new THREE.Mesh(new THREE.SphereGeometry(0.012, 10, 8), M.grau); k.position.set(0.055, 0.07, 0); s.add(k); o.box(M.grau, 0.04, 0.008, 0.008, 0.035, 0.075, 0);
-    for (const x of [-0.02, 0.02]) w.box(M.metall, 0.01, 0.012, 0.22, x, 0.025, -0.52, 0.04);
-    return { muendung: [0, 0.08, -0.93], schieber: s, hub: 0.08, huefte: [0.16, -0.23, -0.5], ziel: [0, -0.15, -0.25] };
-  },
+  // Aus Batverse, die Lage in der Hand gehört zu diesem Spiel
+  pistole: (g, w, F) => ({ ...batWaffe('pistole', g, F), hub: 0.035, huefte: [0.125, -0.2, -0.5], ziel: [0, -0.1285, -0.34] }),
+  schrotflinte: (g, w, F) => ({ ...batWaffe('schrotflinte', g, F), hub: 0.075, huefte: [0.15, -0.21, -0.46], ziel: [0, -0.128, -0.32] }),
+  scharfschuetzengewehr: (g, w, F) => ({ ...batWaffe('sniper', g, F), hub: 0.075, huefte: [0.16, -0.23, -0.5], ziel: [0, -0.15, -0.25] }),
+  automatik: (g, w, F) => ({ ...batWaffe('mp5', g, F), hub: 0.03, huefte: [0.15, -0.205, -0.44], ziel: [0, -0.1475, -0.36] }),
+  mp7: (g, w, F) => ({ ...batWaffe('mp7', g, F), hub: 0.03, huefte: [0.14, -0.19, -0.42], ziel: [0, -0.152, -0.34] }),
+  g36c: (g, w, F) => ({ ...batWaffe('g36c', g, F), hub: 0.03, huefte: [0.15, -0.21, -0.44], ziel: [0, -0.156, -0.36] }),
+  g36: (g, w, F) => ({ ...batWaffe('g36', g, F), hub: 0.03, huefte: [0.155, -0.225, -0.46], ziel: [0, -0.222, -0.4] }),
+  akm: (g, w, F) => ({ ...batWaffe('akm', g, F), hub: 0.04, huefte: [0.155, -0.21, -0.46], ziel: [0, -0.148, -0.36] }),
+  mg: (g, w, F) => ({ ...batWaffe('mg', g, F), hub: 0.035, huefte: [0.16, -0.215, -0.46], ziel: [0, -0.204, -0.4] }),
+  mg34: (g, w, F) => ({ ...batWaffe('mg34', g, F), hub: 0.05, huefte: [0.175, -0.225, -0.48], ziel: [0, -0.16, -0.38] }),
   granatwerfer(g, w, F) {
     w.box(M.kunst, 0.05, 0.05, 0.2, 0, 0.075, -0.02); w.rohr(F ?? M.oliv, 0.034, 0.3, 0, 0.1, -0.38, 0.034, 20); w.rohr(M.metall, 0.038, 0.03, 0, 0.1, -0.53, 0.038, 20); w.rohr(M.kunst, 0.027, 0.004, 0, 0.1, -0.546, 0.027, 20);
     const s = new THREE.Group(); s.position.set(0, 0.085, -0.17); g.add(s); // Trommel dreht beim Schuss weiter
@@ -165,11 +141,11 @@ const BAU = {
 };
 
 // userData: muendung, schieber (bewegt sich beim Schuss um hub oder dreht um dreh), huefte und ziel = Lage in der Hand,
-// leben(zeit) = bewegte Teile. Ohne waffe entsteht die Leihwaffe.
+// leben(zeit, kick, voll) = bewegte Teile, kick ist direkt nach dem Schuss 1, voll der Rest im Magazin von 0 bis 1. Ohne waffe entsteht die Leihwaffe.
 export function waffenModell(typ, waffe = null) {
-  const form = waffe ? formVon({ ...waffe, typ }) : typ, zustand = waffe?.zustand ?? 1, L = LEGENDEN[form], g = new THREE.Group(), w = werkzeug(g);
-  g.userData = L ? L.bau(g, w) : BAU[form](g, w, akzent(waffe ? waffe.stufe : null, zustand));
-  g.userData.muendung = new THREE.Vector3(...g.userData.muendung); if (L) altern(g, zustand);
+  const eigen = waffe && { ...waffe, typ }, form = eigen ? formVon(eigen) : typ, L = LEGENDEN[form], g = new THREE.Group(), w = werkzeug(g);
+  g.userData = L ? L.bau(g, w) : BAU[form](g, w, eigen && designStoff(designVon(eigen)));
+  g.userData.muendung = new THREE.Vector3(...g.userData.muendung); altern(g, eigen?.zustand ?? 1);
   g.userData.leben?.(0); return g;
 }
 // Farben für Leuchtspur, Mündungsfeuer und Funken, dazu der eigene Klang. Nur legendäre Ausführungen haben das.

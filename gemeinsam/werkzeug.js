@@ -3,7 +3,7 @@ import * as THREE from '../lib/three.module.min.js';
 import { muster } from './bau.js';
 
 // Was sich im Metall spiegelt: ein heller Raum mit Leuchtflächen. Ohne Umgebung wirken Gold und Chrom flach und dunkel.
-const STUDIO = (() => {
+export const STUDIO = (() => {
   const b = 128, h = 64, d = new Uint16Array(b * h * 4), halb = THREE.DataUtils.toHalfFloat;
   for (let y = 0; y < h; y++) for (let x = 0; x < b; x++) {
     const e = y / (h - 1), u = x / b, licht = e > 0.6 && e < 0.84 && [0, 0.29, 0.52, 0.77, 1].some((m) => Math.abs(u - m) < 0.065);

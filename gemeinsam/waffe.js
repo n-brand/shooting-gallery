@@ -2,7 +2,7 @@
 import * as THREE from '../lib/three.module.min.js';
 import { STUFEN } from './balance.js';
 import { formVon, werteVon } from './formen.js';
-import { eigene, wirkung } from './speicher.js';
+import { wirkung } from './speicher.js';
 import { waffenModell, effektVon } from './modelle.js';
 import { bild } from './effekte.js';
 import { ton, toene } from './ton.js';
@@ -22,19 +22,19 @@ export class Waffen {
     this.huelsenGeo = new THREE.CylinderGeometry(0.004, 0.004, 0.018, 8); this.huelsenMat = new THREE.MeshStandardMaterial({ color: 0xd9ad4c, metalness: 0.6, roughness: 0.3 });
     this.granatGeo = new THREE.SphereGeometry(0.07, 12, 10); this.granatMat = new THREE.MeshStandardMaterial({ color: 0x5a6a35, emissive: 0x332200 });
   }
-  // typen = Liste aus Waffen-Namen. eigen: { typ, werte, modell } für eine Waffe mit eigenen Werten
-  ausruesten(typen, start = typen[0]) {
+  // waffen = eigene Waffen aus dem Inventar oder { typ } für eine Leihwaffe
+  ausruesten(waffen, platz = 0) {
     this.liste.forEach((w) => { this.szene.remove(w.modell); w.modell.traverse((o) => o.geometry?.dispose()); });
-    this.liste = typen.map((t) => (typeof t === 'string' ? this._bauen(t) : { ...t, name: t.werte.name, voll: t.werte.magazin, mag: t.werte.magazin, ruhe: 1, tempo: 1 }));
+    this.liste = waffen.map((w) => this._bauen(w));
     this.liste.forEach((w) => { w.modell.visible = false; this.szene.add(w.modell); }); this.akt = null; this.r.renderer.compile(this.szene, this.kamera); // sonst stockt der erste Waffenwechsel
-    this.nehmen(this.liste.findIndex((w) => w.typ === (start?.typ ?? start)));
+    this.nehmen(platz);
   }
-  _bauen(typ) {
-    const e = eigene(typ), werte = werteVon(e ? formVon(e) : typ), voll = Math.round(werte.magazin * (1 + wirkung('magazin')));
+  _bauen(w) {
+    const { typ } = w, e = w.id === undefined ? null : w, werte = werteVon(formVon(w)), voll = Math.round(werte.magazin * (1 + wirkung('magazin')));
     return { typ, werte, eigen: e, effekt: effektVon(e), dreh: 0, name: werte.name, voll, mag: voll, modell: waffenModell(typ, e), ruhe: (1 - wirkung('ruhe')) * (1 - (e ? STUFEN[e.stufe].ruhe : 0)), tempo: 1 - wirkung('nachladen') };
   }
   // Nach dem Kauf von Verbesserungen: Werte neu rechnen, Magazine voll
-  auffrischen() { const t = this.akt?.typ; this.ausruesten(this.liste.map((w) => w.typ), t); }
+  auffrischen() { this.ausruesten(this.liste.map((w) => w.eigen ?? { typ: w.typ }), this.liste.indexOf(this.akt)); }
   nehmen(i) {
     const w = this.liste[i]; if (!w || w === this.akt) return;
     if (this.akt) this.akt.modell.visible = false; this.akt = w; w.modell.visible = true; this.laden = 0; this.ziehen = 1; this.sperre = 0.25; this.kick = this.schieber = 0; ton('schlitten'); if (w.mag <= 0) this.nachladen(); this.r.hud.waffen(this);
@@ -101,13 +101,13 @@ export class Waffen {
       if (this.phase === 0 && t > 0.15) { ton(tonName('raus', w.typ, 'magRaus')); this.phase = 1; } if (this.phase === 1 && t > 0.62) { ton(tonName('rein', w.typ, 'magRein')); this.phase = 2; } if (this.phase === 2 && t > 0.85) { ton(tonName('fertig', w.typ, 'schlitten')); this.schieber = 1; this.phase = 3; }
       if (this.laden <= 0) { w.mag = w.voll; this.laden = 0; r.hud.waffen(this); }
     }
-    this.kick = sanft(this.kick, 0, 13, dt); this.schieber = sanft(this.schieber, 0, w.typ === 'pistole' ? 24 : 7, dt); this.ziehen = sanft(this.ziehen, 0, 11, dt);
+    this.kick = sanft(this.kick, 0, 13, dt); this.schieber = sanft(this.schieber, 0, w.typ === 'pistole' || w.typ === 'automatik' ? 24 : 7, dt); this.ziehen = sanft(this.ziehen, 0, 11, dt);
     this.schwung.x = sanft(this.schwung.x, THREE.MathUtils.clamp(-r.maus.dx * 0.0022, -0.05, 0.05), 12, dt); this.schwung.y = sanft(this.schwung.y, THREE.MathUtils.clamp(r.maus.dy * 0.0022, -0.05, 0.05), 12, dt);
     const u = w.modell.userData, z = this.zielGrad, lt = this.laden > 0 ? Math.sin(Math.min(1, (1 - this.laden / this.ladeDauer) * 1.05) * Math.PI) ** 0.6 : 0, stark = Math.min(1.6, w.werte.rueckstoss * 18), wipp = sp.wippen * (1 - z * 0.85);
     const P = w.modell.position.set(...u.huefte).lerp(V(...u.ziel), z);
     P.x += this.schwung.x * (1 - z * 0.7) + Math.sin(sp.gang) * 0.009 * wipp; P.y += this.schwung.y * (1 - z * 0.7) - Math.abs(Math.cos(sp.gang)) * 0.009 * wipp - lt * 0.13 - this.ziehen * 0.28 + Math.sin(r.zeit * 1.6) * 0.0015;
     P.z += this.kick * 0.055 * stark; w.modell.rotation.set(this.kick * 0.16 * stark * (1 - z * 0.6) - lt * 0.55 - this.ziehen * 0.7, this.schwung.x * 1.4, lt * 0.5 + this.schwung.x * 1.5);
-    u.schieber.position.z = this._ruhe(u, 'z') + this.schieber * u.hub; if (u.dreh) u.schieber.rotation.z = sanft(u.schieber.rotation.z, w.dreh, 14, dt); u.leben?.(r.zeit, this.kick);
+    u.schieber.position.z = this._ruhe(u, 'z') + this.schieber * u.hub; if (u.dreh) u.schieber.rotation.z = sanft(u.schieber.rotation.z, w.dreh, 14, dt); u.leben?.(r.zeit, this.kick, w.mag / w.voll);
     this.blitzZeit = (this.blitzZeit ?? 0) - dt; this.blitz.visible = this.blitzZeit > 0 && !w.werte.leise;
     if (this.blitz.visible) { w.modell.updateMatrixWorld(true); this.blitz.position.copy(w.modell.localToWorld(u.muendung.clone())); this.blitz.scale.setScalar(0.1 + stark * 0.08); this.blitz.material.rotation = Math.random() * 6; }
     this.huelsen = this.huelsen.filter((h) => { h.t += dt; h.v.y -= 6 * dt; h.o.position.addScaledVector(h.v, dt); h.o.rotation.x += dt * 22; h.o.rotation.z += dt * 15; if (h.t > 0.8) { this.szene.remove(h.o); return false; } return true; });

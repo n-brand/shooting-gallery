@@ -5,13 +5,14 @@
 <title>Shooting Gallery</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
 </head>
 <body class="start">
-<header><h1>Shooting Gallery</h1><nav><a href="#spiele">Spielen</a><a href="#kiste">Waffenkiste</a><a href="#waffen">Meine Waffen</a><a href="#laden">Laden</a><a href="#einstellungen">Einstellungen</a></nav><button id="ton" type="button"></button><strong id="geld"></strong></header>
+<header><h1>Shooting Gallery</h1><nav><a href="#spiele">Spielen</a><a href="#kiste">Kisten</a><a href="#waffen">Inventar</a><a href="#laden">Laden</a><a href="#register">Register</a><a href="#einstellungen">Einstellungen</a></nav><button id="ton" type="button"></button><strong id="geld"></strong></header>
 <main>
   <p id="handy" hidden>Du bist an einem Gerät ohne Maus. Startseite, Kisten und Laden gehen hier, der Schiessstand braucht einen PC mit Maus und Tastatur.</p>
   <section id="spiele"><h2>Schiessstand</h2><p>Drei Stände, Serien, Knalldosen und ein Finale zum Zerlegen.</p><div id="haupt"></div></section>
-  <section id="kiste"><h2>Waffenkiste</h2><div class="kiste-raster"><div id="buehne"><canvas id="kistenbild"></canvas><div id="ergebnis" aria-live="polite"></div></div><div id="kisteninfo"></div></div></section>
-  <section id="waffen"><h2>Meine Waffen</h2><p>Eine Waffe je Art ist ausgerüstet. Fehlt dir eine Art, bekommst du am Stand eine Leihwaffe ohne Bonus.</p><div id="inventar"></div></section>
-  <section id="laden"><h2>Laden</h2><p>Jede Waffe gibt es auch direkt, immer fabrikneu. Legendäre haben ihr eigenes Design und eigene Schusseffekte.</p><div id="direkt"></div><h3>Verbesserungen für alle Stände</h3><div id="ausbau"></div></section>
+  <section id="kiste"><h2>Kisten</h2><p>Such dir eine Kiste aus. Preis und Wahrscheinlichkeiten stehen offen dabei.</p><div id="auswahl"></div><div id="oeffnung"><h3 id="kistenname"></h3><div id="baender"></div><div id="bedienung"></div></div><div id="ergebnis" aria-live="polite"></div><div id="kisteninfo"></div></section>
+  <section id="waffen"><h2>Inventar</h2><div id="runde"></div><div id="inventar"></div></section>
+  <section id="laden"><h2>Laden</h2><div id="angebote"></div><h3>Gewöhnliche Waffen</h3><p>Immer zu haben, fabrikneu und ab Werk. Alles Seltenere kommt aus Kisten und Angeboten.</p><div id="direkt"></div><h3>Verbesserungen für alle Stände</h3><div id="ausbau"></div></section>
+  <section id="register"><h2>Waffenregister</h2><p id="registerstand"></p><div id="register-liste"></div></section>
   <section id="einstellungen"><h2>Einstellungen</h2><p>Gelten an allen Ständen und bleiben in diesem Browser gespeichert. „Maus beim Zielen“ gilt, solange du die rechte Maustaste hältst.</p></section>
   <footer><p class="urheber">Erstellt von <a href="https://n-brand.github.io/portfolio/" target="_blank" rel="noopener">Nicolas Brand</a></p><p>Nur Spielgeld, kein Echtgeld, kein Handel. Alles wird nur in diesem Browser gespeichert.</p><button id="reset" type="button">Spielstand löschen</button></footer>
 </main>

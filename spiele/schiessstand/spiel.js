@@ -3,7 +3,7 @@ import { SCHIESSSTAND as Z, BAUWERKE } from '../../gemeinsam/balance.js';
 import { material, farbe } from '../../gemeinsam/bau.js';
 import { ton, serienTon } from '../../gemeinsam/ton.js';
 import { el, verbesserungen, geld, sterne } from '../../gemeinsam/anzeige.js';
-import { stand, standOeffnen, standWaehlen, standBest } from '../../gemeinsam/speicher.js';
+import { stand, standOeffnen, standWaehlen, standBest, standWaffen } from '../../gemeinsam/speicher.js';
 import { Bauwerk } from '../../gemeinsam/bauwerke.js';
 import { AUSSEHEN } from './staende.js';
 
@@ -17,7 +17,7 @@ export class Spiel {
   constructor(r) {
     this.r = r; this.id = Z.staende[stand.staende.wahl] ? stand.staende.wahl : 'jahrmarkt'; this.S = Z.staende[this.id]; this.A = AUSSEHEN[this.id]; this.finale = null; this.serie = 0; this.besteSerie = 0; this.treffer = 0; this.schuss = 0; this.punkte = 0; this.durchgang = -1; this.laeuft = false; this.rest = 0; this.plaetze = []; this.scheiben = []; this.ziele = [];
     this._halle(); r.spieler.stellen(0, 0, 0.3); r.spieler.grenzen = { x: [-3.2, 3.2], z: [0, 1.2] };
-    r.waffen.ausruesten(['pistole', 'schrotflinte', 'scharfschuetzengewehr']); this._aufbau(0); this._info();
+    r.waffen.ausruesten(standWaffen(false)); this._aufbau(0); this._info();
   }
   _halle() {
     const b = this.r.bau, holz = material('holz'), dunkel = material('holz', 0xc79f78, [4, 1]);
@@ -117,7 +117,7 @@ export class Spiel {
   // ---- Finale: ein Bauwerk mit möglichst wenig Schuss zerlegen ----
   _finale() {
     this._aufbau(0); for (const z of this.ziele) this.r.entfernen(z); this.ziele = []; this.plaetze = []; for (const k of this.abbau) this.r.entfernen(k); this.abbau = [];
-    this.fest = new Set(this.r.welt.koerper.filter((k) => !k.weg)); this.r.waffen.ausruesten(['pistole', 'schrotflinte', 'scharfschuetzengewehr', 'granatwerfer'], this.r.waffen.akt?.typ); this._finaleBauen();
+    this.fest = new Set(this.r.welt.koerper.filter((k) => !k.weg)); const w = this.r.waffen; w.ausruesten(standWaffen(true), Math.max(0, w.liste.indexOf(w.akt))); this._finaleBauen();
   }
   _finaleBauen() {
     for (const k of [...this.r.welt.koerper]) if (!this.fest.has(k)) this.r.entfernen(k); const F = BAUWERKE[this.S.finale];

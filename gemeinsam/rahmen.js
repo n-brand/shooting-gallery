@@ -94,7 +94,7 @@ class Rahmen {
 
   // ---- Spielregeln für alle ----
   // Geld sofort gutschreiben: Abbrechen kostet nichts
-  geldGeben(betrag, punkt = null, art = '') { const n = Math.max(1, Math.round(betrag * verdienstFaktor(this.waffen.akt?.typ))); verdienen(n); this.verdient += n; this.hud.geld(); if (punkt) this.effekte.zahl(punkt, `+${n} $`, art); return n; }
+  geldGeben(betrag, punkt = null, art = '') { const n = Math.max(1, Math.round(betrag * verdienstFaktor(this.waffen.akt?.eigen))); verdienen(n); this.verdient += n; this.hud.geld(); if (punkt) this.effekte.zahl(punkt, `+${n} $`, art); return n; }
   spaeter(s, fn) { this.warte.push({ t: this.zeit + s, fn }); }
   // Ergebnis: false = zählt nicht, true = Treffer, 'weg' = Ziel zerstört
   treffe(k, h) {

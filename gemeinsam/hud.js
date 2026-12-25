@@ -1,6 +1,7 @@
 import { el, geld } from './anzeige.js';
 import { stand } from './speicher.js';
 import { STUFEN } from './balance.js';
+import { designName } from './formen.js';
 
 const id = (n) => document.getElementById(n);
 export class Hud {
@@ -11,7 +12,7 @@ export class Hud {
   waffen(w) {
     const a = w.akt; if (!a) return;
     id('munition').replaceChildren(el('b', { klasse: a.mag === 0 ? 'leer' : '' }, w.laden > 0 ? 'lädt …' : String(a.mag)), w.laden > 0 ? '' : ` / ${a.voll}`);
-    id('waffen').replaceChildren(...(w.liste.length > 1 || a.eigen !== undefined ? w.liste.map((x, i) => el('div', { klasse: x === a ? 'an' : '', stil: x.eigen ? `--f:${STUFEN[x.eigen.stufe].farbe}` : '' }, w.liste.length > 1 ? el('kbd', {}, String(i + 1)) : null, x.name, el('small', {}, x.eigen ? STUFEN[x.eigen.stufe].name : 'Leihwaffe'))) : []));
+    id('waffen').replaceChildren(...(w.liste.length > 1 || a.eigen !== undefined ? w.liste.map((x, i) => el('div', { klasse: x === a ? 'an' : '', stil: x.eigen ? `--f:${STUFEN[x.eigen.stufe].farbe}` : '' }, w.liste.length > 1 ? el('kbd', {}, String(i + 1)) : null, x.name, el('small', {}, x.eigen ? designName(x.eigen) : 'Leihwaffe'))) : []));
   }
   treffer(stark) { const e = id('treffer'); e.className = ''; void e.offsetWidth; e.className = stark ? 'an stark' : 'an'; }
   meldung(text, art = '', dauer = 1.6) { const e = id('meldung'); e.textContent = text; e.className = ''; void e.offsetWidth; e.className = `an ${art}`; clearTimeout(this.t); this.t = setTimeout(() => { e.className = ''; }, dauer * 1000); }

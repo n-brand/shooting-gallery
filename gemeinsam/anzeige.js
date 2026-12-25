@@ -1,5 +1,5 @@
 // Kleine Helfer für die Bedienoberfläche
-import { CHEATS, VERBESSERUNGEN, WAFFEN } from './balance.js';
+import { CHEATS, VERBESSERUNGEN } from './balance.js';
 import { stand, verbesserung, verbessern, einstellen, cheat } from './speicher.js';
 import { ton, tonUmschalten, lauscher } from './ton.js';
 
@@ -11,7 +11,6 @@ export const el = (tag, attr = {}, ...kinder) => {
 export const geld = (n) => `${Math.round(n).toLocaleString('de-CH')} $`;
 export const zeit = (s) => `${Math.floor(s / 60)}:${(s % 60).toFixed(2).padStart(5, '0')}`;
 export const sterne = (n, von = 3) => '★'.repeat(n) + '☆'.repeat(Math.max(0, von - n));
-export const WAFFEN_NAMEN = Object.fromEntries(Object.entries(WAFFEN).map(([k, v]) => [k, v.name]));
 
 // Kaufliste der Verbesserungen; ids = welche angeboten werden
 export function verbesserungen(beiKauf, ids = Object.keys(VERBESSERUNGEN)) {
