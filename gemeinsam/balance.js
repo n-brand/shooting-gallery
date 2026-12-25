@@ -1,6 +1,9 @@
 // Alle Zahlen zum Einstellen an einem Ort. Zeiten in Sekunden, Strecken in Metern, Geld in Spielgeld.
 
 export const START_GELD = 450;
+// Knöpfe im Cheat-Menü. GELD_MAX begrenzt nur die Cheats, damit der Kontostand beim Speichern eine gültige Zahl bleibt.
+export const CHEATS = { plus: 1000, mal: 10 };
+export const GELD_MAX = 1e12;
 
 // Drehung in rad je Mauspunkt bei Reglerstellung 100 %
 export const MAUS_GRUND = 0.0008;

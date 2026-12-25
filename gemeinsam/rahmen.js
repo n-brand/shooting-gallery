@@ -21,7 +21,7 @@ class Rahmen {
     this.renderer = new THREE.WebGLRenderer({ canvas: id('bild'), antialias: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFShadowMap; this.renderer.toneMapping = THREE.NeutralToneMapping; this.renderer.toneMappingExposure = 1; this.renderer.autoClear = false;
     this.kamera = new THREE.PerspectiveCamera(BLICK, 1, 0.05, 900); this.hud = new Hud(this);
-    this.taste = {}; this.maus = { dx: 0, dy: 0 }; this._eingabe(); addEventListener('resize', () => this._groesse());
+    this.taste = {}; this.maus = { dx: 0, dy: 0 }; this._eingabe(); addEventListener('resize', () => this._groesse()); document.addEventListener('geldwechsel', () => this.hud.geld());
     this.aufbauen(); this._groesse(); this.startTafel();
     let alt = performance.now(); this.renderer.setAnimationLoop((t) => { const dt = Math.min(0.05, Math.max(0, (t - alt) / 1000)); alt = t; if (!this.haltAn) this.bild(dt); });
   }

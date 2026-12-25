@@ -6,6 +6,7 @@ const ablage = {};
 globalThis.localStorage = { getItem: (k) => ablage[k] ?? null, setItem: (k, v) => { ablage[k] = String(v); } };
 const S = await import('../gemeinsam/speicher.js');
 const { direktpreis } = await import('../gemeinsam/kisten.js');
+const { GELD_MAX } = await import('../gemeinsam/balance.js');
 
 const laden = (stand) => { ablage['waffen-browsergame'] = JSON.stringify(stand); S.neuLaden(); return S.stand; };
 
@@ -34,4 +35,14 @@ test('unbekannte Ausführung im Spielstand: Waffe bleibt, nur die Ausführung f�
 test('Kiste legt eine Waffe mit Ausführung ins Inventar', () => {
   laden({ geld: 1000 }); const w = S.kisteOeffnen(() => 0.5);
   assert.ok(typeof w.form === 'string' && w.form.length > 0); assert.equal(S.stand.waffen.at(-1).form, w.form);
+});
+
+test('Cheats geben 1000 dazu oder verzehnfachen den Kontostand, beides wird gespeichert', () => {
+  laden({ geld: 250 }); S.cheat('plus'); assert.equal(S.stand.geld, 1250);
+  S.cheat('mal'); assert.equal(S.stand.geld, 12500); S.neuLaden(); assert.equal(S.stand.geld, 12500);
+});
+
+test('auch nach sehr vielen Cheats bleibt der Kontostand eine gültige Zahl', () => {
+  laden({ geld: 5 }); for (let i = 0; i < 400; i++) S.cheat('mal'); S.cheat('plus');
+  S.neuLaden(); assert.equal(S.stand.geld, GELD_MAX); assert.ok(S.bezahlen(400)); assert.equal(S.stand.geld, GELD_MAX - 400);
 });

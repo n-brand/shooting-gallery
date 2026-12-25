@@ -1,5 +1,5 @@
 // Spielstand im Browser: Geld, Waffen, Verbesserungen, Bestwerte
-import { START_GELD, WAFFEN, STUFEN, VERBESSERUNGEN, KISTE } from './balance.js';
+import { START_GELD, CHEATS, GELD_MAX, WAFFEN, STUFEN, VERBESSERUNGEN, KISTE } from './balance.js';
 import { ziehen, wert, direktpreis } from './kisten.js';
 import { formenFuer, formVon } from './formen.js';
 
@@ -34,6 +34,8 @@ export function neuLaden() { stand = laden(); }
 export function zuruecksetzen() { const { ton, musik, stumm, maus, mausZielen } = stand; stand = { ...neu(), ton, musik, stumm, maus, mausZielen }; sichern(); }
 
 export function verdienen(betrag) { stand.geld += Math.max(0, Math.round(betrag)); sichern(); }
+// art: 'plus' oder 'mal', Zahlen in CHEATS
+export function cheat(art) { stand.geld = Math.min(GELD_MAX, art === 'mal' ? stand.geld * CHEATS.mal : stand.geld + CHEATS.plus); sichern(); }
 export function bezahlen(betrag) {
   if (stand.geld < betrag) return false;
   stand.geld -= betrag; sichern(); return true;

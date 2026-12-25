@@ -1,6 +1,6 @@
 // Kleine Helfer für die Bedienoberfläche
-import { VERBESSERUNGEN, WAFFEN } from './balance.js';
-import { stand, verbesserung, verbessern, einstellen } from './speicher.js';
+import { CHEATS, VERBESSERUNGEN, WAFFEN } from './balance.js';
+import { stand, verbesserung, verbessern, einstellen, cheat } from './speicher.js';
 import { ton, tonUmschalten, lauscher } from './ton.js';
 
 export const el = (tag, attr = {}, ...kinder) => {
@@ -24,7 +24,13 @@ export function verbesserungen(beiKauf, ids = Object.keys(VERBESSERUNGEN)) {
   malen(); g.neu = malen; return g;
 }
 
-// Regler für Ton und Maus: Startseite, Startkarte und Pause. Wird sofort im Browser gespeichert.
+// Geld zum Ausprobieren. Wer Geld anzeigt, hört auf 'geldwechsel'
+function cheats() {
+  const knopf = (art, text) => el('button', { type: 'button', onclick: () => { cheat(art); ton('geld'); document.dispatchEvent(new Event('geldwechsel')); } }, text);
+  return el('details', { klasse: 'cheats' }, el('summary', {}, 'Cheat-Menü'), el('div', {}, knopf('plus', `+${geld(CHEATS.plus)}`), knopf('mal', `Kontostand x ${CHEATS.mal}`)));
+}
+
+// Regler für Ton und Maus, dazu das Cheat-Menü: Startseite, Startkarte und Pause. Wird sofort im Browser gespeichert.
 export function einstellungen() {
   const regler = (name, text, min, max) => {
     const w = el('output', {}, `${Math.round(stand[name] * 100)} %`);
@@ -32,7 +38,7 @@ export function einstellungen() {
       oninput: (e) => { einstellen(name, +e.target.value); if (name === 'musik') lauscher.wechsel?.(); w.textContent = `${Math.round(stand[name] * 100)} %`; }, onchange: () => { if (name === 'ton' || name === 'musik') { if (stand.stumm) tonUmschalten(); if (name === 'ton') ton('pistole'); } } }), w);
   };
   const stumm = el('button', { type: 'button', onclick: () => tonUmschalten() }), malen = () => { stumm.textContent = stand.stumm ? 'Stumm: Ton einschalten' : 'Alles stumm schalten'; stumm.setAttribute('aria-pressed', String(stand.stumm)); }; malen(); document.addEventListener('tonwechsel', malen);
-  return el('div', { klasse: 'einstellungen' }, el('div', {}, stumm), regler('ton', 'Effekte', 0, 1), regler('musik', 'Musik', 0, 1), regler('maus', 'Mausgeschwindigkeit', 0.1, 3), regler('mausZielen', 'Maus beim Zielen', 0.1, 2));
+  return el('div', { klasse: 'einstellungen' }, el('div', {}, stumm), regler('ton', 'Effekte', 0, 1), regler('musik', 'Musik', 0, 1), regler('maus', 'Mausgeschwindigkeit', 0.1, 3), regler('mausZielen', 'Maus beim Zielen', 0.1, 2), cheats());
 }
 
 // Steht unten auf jeder Karte (Start, Pause, Menü, Ergebnis), nie während einer laufenden Runde

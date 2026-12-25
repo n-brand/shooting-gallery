@@ -93,7 +93,7 @@ function laden() {
 }
 const ausbau = verbesserungen(() => alles()); id('ausbau').append(ausbau);
 function alles(mitInventar = true) { id('geld').textContent = geld(S.stand.geld); id('ton').textContent = S.stand.stumm ? 'Ton aus' : 'Ton an'; kistenInfo(); if (mitInventar) inventar(); laden(); ausbau.neu(); }
-id('einstellungen').append(einstellungen()); document.addEventListener('tonwechsel', () => alles(false));
+id('einstellungen').append(einstellungen()); for (const n of ['tonwechsel', 'geldwechsel']) document.addEventListener(n, () => alles(false));
 id('ton').addEventListener('click', () => tonUmschalten());
 id('reset').addEventListener('click', (e) => { const k = e.currentTarget; if (!k.dataset.sicher) { k.dataset.sicher = 1; k.textContent = 'Wirklich alles löschen?'; setTimeout(() => { delete k.dataset.sicher; k.textContent = 'Spielstand löschen'; }, 3000); return; } S.zuruecksetzen(); haupt(); alles(); });
 addEventListener('pageshow', (e) => { if (e.persisted) { S.neuLaden(); haupt(); alles(); } });
